@@ -168,16 +168,16 @@ require __DIR__ . '/includes/header.php';
     <div class="container">
         <div class="row g-3 text-center text-md-start small">
             <div class="col-md-4">
-                <strong class="d-block text-dark">Nairobi Showroom</strong>
+                <strong class="d-block">Nairobi Showroom</strong>
                 <span class="text-secondary"><?= e(SITE_INFO['address']) ?></span>
             </div>
             <div class="col-md-4">
-                <strong class="d-block text-dark">Call or WhatsApp</strong>
+                <strong class="d-block">Call or WhatsApp</strong>
                 <a class="footer-link" href="tel:<?= e(SITE_INFO['phone_primary']) ?>"><?= e(SITE_INFO['phone_primary']) ?></a>
                 <span class="text-secondary"> &bull; <?= e(SITE_INFO['hours']) ?></span>
             </div>
             <div class="col-md-4">
-                <strong class="d-block text-dark">Pickup &amp; Delivery</strong>
+                <strong class="d-block">Pickup &amp; Delivery</strong>
                 <span class="text-secondary">Same-day Nairobi pickup and nationwide courier delivery</span>
             </div>
         </div>

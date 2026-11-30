@@ -2,7 +2,7 @@
 
     <div id="cartBackdrop" class="cart-backdrop" hidden></div>
     <aside id="cartDrawer"
-           class="cart-drawer bg-white border-start shadow-lg"
+           class="cart-drawer border-start shadow-lg"
            role="dialog"
            aria-modal="true"
            aria-labelledby="cartDrawerTitle"
@@ -18,7 +18,7 @@
             </button>
         </div>
         <div id="cartItemsContainer" class="cart-drawer-body p-3 flex-grow-1 overflow-auto"></div>
-        <div class="p-3 border-top bg-light">
+        <div class="p-3 border-top cart-drawer-footer">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="fw-semibold">Subtotal</span>
                 <span id="cartSubtotal" class="h5 fw-bold mb-0">Ksh 0</span>

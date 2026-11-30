@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="py-5 bg-light border-bottom">
+<section class="py-5 section-band-b border-bottom">
     <div class="container">
         <h1 class="display-6 fw-bold mb-2">Contact Us</h1>
         <p class="text-secondary mb-0">
@@ -278,7 +278,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="py-5 bg-light border-top" aria-labelledby="contact-map-heading">
+<section class="py-5 section-band-b border-top" aria-labelledby="contact-map-heading">
     <div class="container">
         <h2 id="contact-map-heading" class="h3 fw-bold mb-1">Find Us in Nairobi CBD</h2>
         <p class="text-secondary mb-4">Drop off repairs, test a build, or collect your order at Veteran House.</p>

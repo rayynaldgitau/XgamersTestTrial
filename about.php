@@ -11,7 +11,7 @@ $activePage = 'about';
 require __DIR__ . '/includes/header.php';
 ?>
 
-<section class="py-5 bg-light border-bottom">
+<section class="py-5 section-band-b border-bottom">
     <div class="container">
         <div class="row align-items-center g-4">
             <div class="col-lg-7">
@@ -78,7 +78,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="py-5 bg-light border-top" aria-labelledby="visit-heading">
+<section class="py-5 section-band-b border-top" aria-labelledby="visit-heading">
     <div class="container">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
             <div>

@@ -165,7 +165,7 @@ require __DIR__ . '/includes/header.php';
 
 <script type="application/ld+json"><?= json_encode($serviceSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?></script>
 
-<section class="py-5 bg-light border-bottom">
+<section class="py-5 section-band-b border-bottom">
     <div class="container">
         <div class="row align-items-end g-3">
             <div class="col-lg-8">
@@ -220,7 +220,7 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="py-5 bg-light border-top border-bottom" aria-labelledby="how-it-works-heading">
+<section class="py-5 section-band-b border-top border-bottom" aria-labelledby="how-it-works-heading">
     <div class="container">
         <h2 id="how-it-works-heading" class="h3 fw-bold mb-4">How It Works</h2>
         <ol class="row g-4 list-unstyled mb-0">

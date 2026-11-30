@@ -12,8 +12,10 @@ $headerCategory = $selectedCategory ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($pageDescription) ?>">
+    <script src="assets/js/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Ctext x='16' y='21' font-family='Arial,sans-serif' font-size='14' font-weight='bold' fill='white' text-anchor='middle'%3EXG%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -56,7 +58,7 @@ $headerCategory = $selectedCategory ?? '';
                                                 <path d="m6 9 6 6 6-6"/>
                                             </svg>
                                         </button>
-                                        <div id="shopDropdownMenu" class="nav-dropdown-menu shadow-lg border bg-white rounded-3 p-2" hidden>
+                                        <div id="shopDropdownMenu" class="nav-dropdown-menu shadow-lg border rounded-3 p-2" hidden>
                                             <?php foreach (PRODUCT_CATEGORIES as $slug => $label): ?>
                                                 <?php $isCatCurrent = ($isCurrent && $headerCategory === $slug); ?>
                                                 <a href="<?= e(build_shop_url(['category' => $slug])) ?>"
@@ -116,7 +118,7 @@ $headerCategory = $selectedCategory ?? '';
                         </svg>
                         <span class="d-none d-xl-inline">Cart</span>
                         <span class="visually-hidden">Open shopping cart, items:</span>
-                        <span id="cartCountBadge" class="badge rounded-pill bg-primary text-white" aria-live="polite">0</span>
+                        <span id="cartCountBadge" class="badge rounded-pill badge-primary-pill" aria-live="polite">0</span>
                     </button>
 
                     <button class="navbar-toggler d-lg-none"

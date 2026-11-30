@@ -224,7 +224,7 @@ require __DIR__ . '/includes/header.php';
                     <h1 class="h3 fw-bold mb-2" itemprop="name"><?= e($product['name']) ?></h1>
 
                     <p class="small text-secondary mb-3" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">
-                        <span class="fw-semibold text-dark">&#9733; <span itemprop="ratingValue"><?= e(number_format($avgRatingDisplay, 1)) ?></span></span>
+                        <span class="fw-semibold">&#9733; <span itemprop="ratingValue"><?= e(number_format($avgRatingDisplay, 1)) ?></span></span>
                         / 5 &bull;
                         <a href="#reviews" class="footer-link">
                             <span itemprop="reviewCount"><?= $totalReviewsDisplay > 0 ? $totalReviewsDisplay : (int) ($product['review_count'] ?? 0) ?></span> reviews
@@ -234,7 +234,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="mb-3 pb-3 border-bottom" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
                         <meta itemprop="priceCurrency" content="KES">
                         <meta itemprop="availability" content="<?= $isOutOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock' ?>">
-                        <p id="pdpPriceDisplay" class="h3 fw-bold text-dark mb-1">
+                        <p id="pdpPriceDisplay" class="h3 fw-bold mb-1">
                             <span itemprop="price" content="<?= e((string) $product['price']) ?>"><?= e(format_ksh($product['price'])) ?></span>
                         </p>
                         <p class="small text-secondary mb-0">
@@ -315,7 +315,7 @@ require __DIR__ . '/includes/header.php';
             <?php foreach ($product['specs'] as $groupName => $rows): ?>
                 <div class="col-md-6">
                     <div class="surface-card h-100 overflow-hidden">
-                        <div class="px-3 py-2 border-bottom bg-light">
+                        <div class="px-3 py-2 border-bottom pdp-spec-header">
                             <h3 class="h6 fw-bold mb-0"><?= e($groupName) ?></h3>
                         </div>
                         <table class="table table-sm mb-0">
@@ -323,7 +323,7 @@ require __DIR__ . '/includes/header.php';
                                 <?php foreach ($rows as $specKey => $specVal): ?>
                                     <tr>
                                         <th scope="row" class="small text-secondary fw-semibold ps-3 py-2 spec-th"><?= e($specKey) ?></th>
-                                        <td class="small text-dark pe-3 py-2"><?= e($specVal) ?></td>
+                                        <td class="small pe-3 py-2"><?= e($specVal) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -357,7 +357,7 @@ require __DIR__ . '/includes/header.php';
             <div class="col-lg-5">
                 <div class="surface-card p-3 p-md-4 mb-4">
                     <div class="d-flex align-items-baseline gap-2 mb-3">
-                        <span class="display-6 fw-bold text-dark"><?= e(number_format($avgRatingDisplay, 1)) ?></span>
+                        <span class="display-6 fw-bold"><?= e(number_format($avgRatingDisplay, 1)) ?></span>
                         <span class="text-secondary small">out of 5 (<?= $totalReviewsDisplay ?> <?= $totalReviewsDisplay === 1 ? 'review' : 'reviews' ?>)</span>
                     </div>
                     <?php for ($star = 5; $star >= 1; $star--): ?>
@@ -463,10 +463,10 @@ require __DIR__ . '/includes/header.php';
                                     <span class="small text-secondary" itemprop="datePublished"><?= e((string) $rev['date']) ?></span>
                                 </div>
                                 <p class="small text-secondary mb-2" itemprop="reviewRating" itemscope itemtype="https://schema.org/Rating">
-                                    <strong class="text-dark">&#9733; <span itemprop="ratingValue"><?= (int) $rev['rating'] ?></span> / 5</strong>
+                                    <strong class="me-1">&#9733; <span itemprop="ratingValue"><?= (int) $rev['rating'] ?></span> / 5</strong>
                                     &bull; by <span itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name"><?= e((string) $rev['author']) ?></span></span>
                                 </p>
-                                <p class="mb-0 text-dark" itemprop="reviewBody"><?= e((string) $rev['body']) ?></p>
+                                <p class="mb-0" itemprop="reviewBody"><?= e((string) $rev['body']) ?></p>
                             </article>
                         <?php endforeach; ?>
                     </div>

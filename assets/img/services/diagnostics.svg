@@ -1,13 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Hardware diagnostics and bench testing illustration">
-  <rect width="800" height="600" fill="#eef2f6"/>
-  <rect x="130" y="110" width="540" height="380" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
-  <rect x="164" y="144" width="472" height="220" rx="10" fill="#0f172a"/>
-  <polyline points="196,264 256,264 288,202 326,314 366,226 402,264 468,264 504,190 540,288 574,264 606,264" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="164" y="392" width="150" height="58" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-  <circle cx="196" cy="421" r="10" fill="#166534"/>
-  <rect x="220" y="414" width="74" height="14" rx="4" fill="#94a3b8"/>
-  <rect x="334" y="392" width="150" height="58" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="358" y="414" width="102" height="14" rx="4" fill="#1e40af" opacity="0.25"/>
-  <rect x="504" y="392" width="132" height="58" rx="8" fill="#1e40af"/>
-  <rect x="530" y="414" width="80" height="14" rx="4" fill="#ffffff"/>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --card-sub: #f1f5f9;
+      --border: #cbd5e1;
+      --screen: #0f172a;
+      --wave: #38bdf8;
+      --ok: #166534;
+      --muted: #94a3b8;
+      --accent: #1e40af;
+      --on-accent: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171b21;
+        --card: #1b1f26;
+        --card-sub: #222730;
+        --border: #3a4250;
+        --screen: #0f1216;
+        --wave: #60a5fa;
+        --ok: #4ade80;
+        --muted: #64748b;
+        --accent: #6b9eff;
+        --on-accent: #0d131f;
+      }
+    }
+  </style>
+  <rect width="800" height="600" fill="var(--bg)"/>
+  <rect x="130" y="110" width="540" height="380" rx="18" fill="var(--card)" stroke="var(--border)" stroke-width="4"/>
+  <rect x="164" y="144" width="472" height="220" rx="10" fill="var(--screen)"/>
+  <polyline points="196,264 256,264 288,202 326,314 366,226 402,264 468,264 504,190 540,288 574,264 606,264" fill="none" stroke="var(--wave)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="164" y="392" width="150" height="58" rx="8" fill="var(--card-sub)" stroke="var(--border)" stroke-width="2"/>
+  <circle cx="196" cy="421" r="10" fill="var(--ok)"/>
+  <rect x="220" y="414" width="74" height="14" rx="4" fill="var(--muted)"/>
+  <rect x="334" y="392" width="150" height="58" rx="8" fill="var(--card-sub)" stroke="var(--border)" stroke-width="2"/>
+  <rect x="358" y="414" width="102" height="14" rx="4" fill="var(--accent)" opacity="0.35"/>
+  <rect x="504" y="392" width="132" height="58" rx="8" fill="var(--accent)"/>
+  <rect x="530" y="414" width="80" height="14" rx="4" fill="var(--on-accent)"/>
 </svg>

@@ -62,7 +62,7 @@ $waMessage = sprintf(
             </p>
             <p class="text-secondary small mb-2 flex-grow-1 product-card-summary"><?= e($product['summary']) ?></p>
             <div class="mb-2">
-                <p class="h6 fw-bold mb-0 text-dark"><?= e(format_ksh($product['price'])) ?></p>
+                <p class="h6 fw-bold mb-0"><?= e(format_ksh($product['price'])) ?></p>
                 <p class="small text-secondary mb-0">
                     Members: <?= e(format_ksh($product['member_price'])) ?>
                 </p>

@@ -22,7 +22,7 @@ $googleMapsUrl = shop_google_maps_url();
                             <circle cx="12" cy="10" r="3"/>
                         </svg>
                     </div>
-                    <p class="fw-semibold text-dark mb-1"><?= e(SHOP_LOCATION['name']) ?> — Nairobi CBD</p>
+                    <p class="fw-semibold mb-1"><?= e(SHOP_LOCATION['name']) ?> — Nairobi CBD</p>
                     <p class="small text-secondary mb-3">
                         <?= e(SHOP_LOCATION['short_address']) ?><br>
                         <span class="text-secondary">Map stays unloaded until requested to protect your privacy and data.</span>

@@ -1,17 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Operating system and software installation illustration">
-  <rect width="800" height="600" fill="#eef2f6"/>
-  <rect x="140" y="96" width="520" height="350" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
-  <rect x="164" y="122" width="472" height="278" rx="8" fill="#f8fafc" stroke="#d3dce6" stroke-width="2"/>
-  <rect x="330" y="446" width="140" height="32" fill="#cbd5e1"/>
-  <rect x="270" y="478" width="260" height="16" rx="8" fill="#94a3b8"/>
-  <rect x="210" y="172" width="380" height="28" rx="6" fill="#e2e8f0"/>
-  <rect x="210" y="172" width="250" height="28" rx="6" fill="#1e40af"/>
-  <rect x="210" y="226" width="170" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <rect x="234" y="252" width="122" height="14" rx="4" fill="#1e40af" opacity="0.2"/>
-  <rect x="234" y="280" width="94" height="12" rx="4" fill="#cbd5e1"/>
-  <rect x="234" y="304" width="110" height="12" rx="4" fill="#cbd5e1"/>
-  <rect x="404" y="226" width="186" height="120" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-  <circle cx="497" cy="276" r="24" fill="#dcfce7"/>
-  <path d="M486 276l8 8 15-16" fill="none" stroke="#166534" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="444" y="314" width="106" height="12" rx="4" fill="#cbd5e1"/>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --screen: #f8fafc;
+      --border: #cbd5e1;
+      --divider: #d3dce6;
+      --stand: #94a3b8;
+      --track: #e2e8f0;
+      --accent: #1e40af;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171b21;
+        --card: #1b1f26;
+        --screen: #13161a;
+        --border: #3a4250;
+        --divider: #2b313c;
+        --stand: #64748b;
+        --track: #262c36;
+        --accent: #6b9eff;
+        --ok-bg: #173324;
+        --ok-fg: #86efac;
+      }
+    }
+  </style>
+  <rect width="800" height="600" fill="var(--bg)"/>
+  <rect x="140" y="96" width="520" height="350" rx="18" fill="var(--card)" stroke="var(--border)" stroke-width="4"/>
+  <rect x="164" y="122" width="472" height="278" rx="8" fill="var(--screen)" stroke="var(--divider)" stroke-width="2"/>
+  <rect x="330" y="446" width="140" height="32" fill="var(--border)"/>
+  <rect x="270" y="478" width="260" height="16" rx="8" fill="var(--stand)"/>
+  <rect x="210" y="172" width="380" height="28" rx="6" fill="var(--track)"/>
+  <rect x="210" y="172" width="250" height="28" rx="6" fill="var(--accent)"/>
+  <rect x="210" y="226" width="170" height="120" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+  <rect x="234" y="252" width="122" height="14" rx="4" fill="var(--accent)" opacity="0.3"/>
+  <rect x="234" y="280" width="94" height="12" rx="4" fill="var(--border)"/>
+  <rect x="234" y="304" width="110" height="12" rx="4" fill="var(--border)"/>
+  <rect x="404" y="226" width="186" height="120" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+  <circle cx="497" cy="276" r="24" fill="var(--ok-bg)"/>
+  <path d="M486 276l8 8 15-16" fill="none" stroke="var(--ok-fg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="444" y="314" width="106" height="12" rx="4" fill="var(--border)"/>
 </svg>
