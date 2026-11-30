@@ -15,178 +15,108 @@
 
     const products = config.products || {};
     const steps = Array.isArray(config.steps) ? config.steps : [];
+    const autoSteps = Array.isArray(config.autoSteps) ? config.autoSteps : [];
+    const goals = Array.isArray(config.goals) ? config.goals : [];
+    const budgets = Array.isArray(config.budgets) ? config.budgets : [];
     const presets = Array.isArray(config.presets) ? config.presets : [];
-    const nicheFiltersConfig = config.nicheFilters || {};
-    const whatsappDigits = String(config.whatsapp || '').replace(/\D+/g, '');
-    const assemblyFee = Number(config.assemblyFee || 0);
-    const STORAGE_KEY = 'xg_pc_builder_v1';
-    const PAGE_SIZE = 15;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const whatsappDigits = String(config.whatsapp || '254786178372').replace(/\D+/g, '');
+    const STORAGE_KEY = 'xg_pc_builder_wizard_v1';
 
     // DOM references
-    const stepTracker = document.getElementById('builderStepTracker');
-    const accordionEl = document.getElementById('builderAccordion');
-    const activeWorkspaceEl = document.getElementById('builderActiveWorkspace');
-    const compatBanner = document.getElementById('builderCompatBanner');
-    const stepTitleEl = document.getElementById('builderStepTitle');
-    const stepDescEl = document.getElementById('builderStepDesc');
-    const clearStepBtn = document.getElementById('builderClearStepBtn');
-    const brandSelect = document.getElementById('builderFilterBrand');
-    const maxPriceInput = document.getElementById('builderFilterMaxPrice');
-    const nicheWrap = document.getElementById('builderNicheFiltersWrap');
-    const sortSelect = document.getElementById('builderSortSelect');
-    const extrasCatRow = document.getElementById('builderExtrasCatRow');
-    const moreFiltersBtn = document.getElementById('moreFiltersBtn');
-    const moreFiltersPopover = document.getElementById('moreFiltersPopover');
-    const resultCountEl = document.getElementById('builderPartResultCount');
-    const colHeaderEl = document.getElementById('builderColHeader');
-    const gridLegendEl = document.getElementById('builderGridLegend');
-    const partsListEl = document.getElementById('builderPartsGrid');
-    const showMoreWrap = document.getElementById('builderShowMoreWrap');
-    const showMoreBtn = document.getElementById('builderShowMoreBtn');
-    const prevStepBtn = document.getElementById('builderPrevStepBtn');
-    const nextStepBtn = document.getElementById('builderNextStepBtn');
-    const stepCounterEl = document.getElementById('builderStepCounter');
+    const stageEl = document.getElementById('builderWizardStage');
+    const stepIndicatorEl = document.getElementById('wizardStepIndicator');
+    const totalTopEl = document.getElementById('wizardTotalTop');
+    const progressBarEl = document.getElementById('wizardProgressBar');
+    const summaryToggleBtn = document.getElementById('wizardSummaryToggle');
+    const summaryCountEl = document.getElementById('wizardSummaryCount');
+    const summaryDrawerEl = document.getElementById('wizardSummaryDrawer');
+    const summaryListEl = document.getElementById('wizardSummaryList');
+    const compatBannerEl = document.getElementById('wizardCompatBanner');
+    const footerNavEl = document.getElementById('wizardFooterNav');
+    const backBtn = document.getElementById('wizardBackBtn');
+    const skipBtn = document.getElementById('wizardSkipBtn');
+    const nextBtn = document.getElementById('wizardNextBtn');
+    const liveAnnouncerEl = document.getElementById('builderLiveAnnouncer');
+    const printDateEl = document.getElementById('printQuoteDate');
 
-    // Presets popover
-    const presetsToggleBtn = document.getElementById('presetsToggleBtn');
-    const presetsPopover = document.getElementById('presetsPopover');
-    const presetsCloseBtn = document.getElementById('presetsCloseBtn');
-    const presetButtons = Array.from(document.querySelectorAll('[data-preset-id]'));
-    const presetRows = Array.from(document.querySelectorAll('[data-preset-row]'));
-
-    // Preview panel
-    const previewEmptyEl = document.getElementById('builderPreviewEmpty');
-    const previewBodyEl = document.getElementById('builderPreviewBody');
-    const previewImgEl = document.getElementById('builderPreviewImg');
-    const previewPlaceholderEl = document.getElementById('builderPreviewPlaceholder');
-    const previewBrandEl = document.getElementById('builderPreviewBrand');
-    const previewStockEl = document.getElementById('builderPreviewStock');
-    const previewNameEl = document.getElementById('builderPreviewName');
-    const previewPriceEl = document.getElementById('builderPreviewPrice');
-    const previewConflictEl = document.getElementById('builderPreviewConflict');
-    const previewSwatchesEl = document.getElementById('builderPreviewSwatches');
-    const previewSpecsEl = document.getElementById('builderPreviewSpecs');
-    const previewSelectBtn = document.getElementById('builderPreviewSelectBtn');
-    const previewLinkEl = document.getElementById('builderPreviewLink');
-
-    // Summary & mobile sheet
-    const summaryPanel = document.getElementById('builderSummaryPanel');
-    const summaryBackdrop = document.getElementById('builderSummaryBackdrop');
-    const mobileOpenBtn = document.getElementById('builderMobileOpenBtn');
-    const sheetCloseBtn = document.getElementById('builderSheetCloseBtn');
-    const mobileMetaEl = document.getElementById('builderMobileMeta');
-    const mobileTotalEl = document.getElementById('builderMobileTotal');
-
-    const partCountLabel = document.getElementById('builderPartCountLabel');
-    const visualCaseName = document.getElementById('builderVisualCaseName');
-    const powerSummaryEl = document.getElementById('builderPowerSummary');
-    const summaryCompatEl = document.getElementById('builderSummaryCompat');
-    const summaryListEl = document.getElementById('buildSummaryList');
-    const subtotalEl = document.getElementById('buildSubtotalAmount');
-    const totalEl = document.getElementById('buildTotalAmount');
-    const whatsappLink = document.getElementById('sendBuildWhatsApp');
-    const shareBtn = document.getElementById('shareBuildBtn');
-    const printBtn = document.getElementById('printBuildBtn');
-    const resetBtn = document.getElementById('resetBuildBtn');
-    const resetConfirmBar = document.getElementById('resetConfirmBar');
-    const resetYesBtn = document.getElementById('resetConfirmYesBtn');
-    const resetNoBtn = document.getElementById('resetConfirmNoBtn');
-    const liveAnnouncer = document.getElementById('builderLiveAnnouncer');
-    const shareNoticeEl = document.getElementById('builderShareNotice');
-
-    // Application State
-    let activeStepIdx = 0;
-    let activePresetId = null;
-    let lastAddedSlot = null;
-    let previewedProductId = null;
-    let visibleLimit = PAGE_SIZE;
-    const stepMap = new Map(steps.map((s, i) => [s.key, { step: s, index: i }]));
+    const EMPTY_BUILD = {
+        cpu: null,
+        motherboard: null,
+        gpu: null,
+        ram: null,
+        storage: null,
+        case: null,
+        psu: null,
+        cooling: null,
+    };
 
     const state = {
-        build: {
-            case: null,
-            cpu: null,
-            motherboard: null,
-            gpu: null,
-            ram: null,
-            storage: null,
-            psu: null,
-            cooling: null,
-            extras: [],
-        },
+        stepIndex: 0,
+        goal: 'gaming',
+        budget: '110k-160k',
+        build: { ...EMPTY_BUILD },
         colors: {},
         filters: {
             brand: '',
             maxPrice: '',
-            sort: 'featured',
-            extrasCat: 'all',
-            niche: {},
+            sort: 'price-asc',
         },
-    };
-
-    const STEP_COL_LABELS = {
-        case: 'Form factor / Clearances',
-        cpu: 'Socket / TDP',
-        motherboard: 'Socket / Form / RAM',
-        gpu: 'Length / TDP',
-        ram: 'Type / Spec',
-        storage: 'Interface / Capacity',
-        psu: 'Wattage / Spec',
-        cooling: 'Type / Height',
-        extras: 'Category / Stock',
+        showAllOptions: false,
+        advancedOpen: false,
+        whatsThisOpen: false,
+        reviewAdvancedSlot: null,
+        confirmReset: false,
+        compatMessage: '',
     };
 
     function formatKsh(amount) {
         return 'Ksh ' + Number(amount || 0).toLocaleString('en-US');
     }
 
+    function escHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function announce(msg) {
-        if (!liveAnnouncer) {
+        if (!liveAnnouncerEl) {
             return;
         }
-        liveAnnouncer.textContent = '';
+        liveAnnouncerEl.textContent = '';
         window.requestAnimationFrame(function () {
-            liveAnnouncer.textContent = msg;
+            liveAnnouncerEl.textContent = msg;
         });
     }
 
-    function isValidProductForStep(productId, stepKey) {
-        const prod = products[productId];
-        const entry = stepMap.get(stepKey);
-        if (!prod || !entry) {
-            return false;
-        }
-        const step = entry.step;
-        if (step.categories && Array.isArray(step.categories)) {
-            return step.categories.includes(prod.category);
-        }
-        return prod.category === step.category;
+    function getProduct(id) {
+        return id && products[id] ? products[id] : null;
     }
 
-    function getProductPrice(productId) {
-        const prod = products[productId];
+    function getPartPrice(prod) {
         if (!prod) {
             return 0;
         }
-        const chosenColor = state.colors[productId];
-        if (chosenColor && prod.variants && prod.variants[chosenColor]) {
-            return Number(prod.variants[chosenColor].price || prod.price || 0);
+        const col = state.colors[prod.id];
+        if (col && prod.variants && prod.variants[col]) {
+            return Number(prod.variants[col].price || prod.price || 0);
         }
         return Number(prod.price || 0);
     }
 
-    function getProductDisplayMedia(productId) {
-        const prod = products[productId];
+    function getPartImage(prod) {
         if (!prod) {
             return { src: '', srcset: '', alt: '' };
         }
-        const chosenColor = state.colors[productId];
-        if (chosenColor && prod.variants && prod.variants[chosenColor]) {
-            const v = prod.variants[chosenColor];
+        const col = state.colors[prod.id];
+        if (col && prod.variants && prod.variants[col]) {
+            const v = prod.variants[col];
             return {
-                src: v.src || '',
-                srcset: v.srcset || '',
+                src: v.src || prod.image_src || '',
+                srcset: v.srcset || prod.image_srcset || '',
                 alt: v.alt || prod.alt || prod.name,
             };
         }
@@ -197,83 +127,214 @@
         };
     }
 
-    function getProductColorLabel(productId) {
-        const prod = products[productId];
-        const chosenColor = state.colors[productId];
-        if (prod && chosenColor && prod.variants && prod.variants[chosenColor]) {
-            return prod.variants[chosenColor].label || '';
-        }
-        return '';
+    function getProductsByCategory(catSlug) {
+        return Object.values(products).filter(function (p) {
+            return p.category === catSlug;
+        });
     }
 
-    function sanitizeBuildPayload(rawBuild, rawColors) {
-        const cleanBuild = {
-            case: null,
-            cpu: null,
-            motherboard: null,
-            gpu: null,
-            ram: null,
-            storage: null,
-            psu: null,
-            cooling: null,
-            extras: [],
-        };
-        const cleanColors = {};
-
-        if (rawBuild && typeof rawBuild === 'object') {
-            steps.forEach(function (step) {
-                const key = step.key;
-                if (key === 'extras') {
-                    if (Array.isArray(rawBuild.extras)) {
-                        rawBuild.extras.forEach(function (pid) {
-                            if (typeof pid === 'string' && isValidProductForStep(pid, 'extras') && !cleanBuild.extras.includes(pid)) {
-                                cleanBuild.extras.push(pid);
-                            }
-                        });
-                    }
-                } else if (typeof rawBuild[key] === 'string' && isValidProductForStep(rawBuild[key], key)) {
-                    cleanBuild[key] = rawBuild[key];
-                }
-            });
+    function getMatchingPreset() {
+        const exact = presets.find(function (p) {
+            return (p.goals || []).includes(state.goal) && (p.budgets || []).includes(state.budget);
+        });
+        if (exact) {
+            return exact;
         }
-
-        if (rawColors && typeof rawColors === 'object') {
-            Object.keys(rawColors).forEach(function (pid) {
-                const col = rawColors[pid];
-                const prod = products[pid];
-                if (prod && typeof col === 'string' && prod.variants && prod.variants[col]) {
-                    cleanColors[pid] = col;
-                }
-            });
-        }
-
-        return { build: cleanBuild, colors: cleanColors };
+        const byGoal = presets.find(function (p) {
+            return (p.goals || []).includes(state.goal);
+        });
+        return byGoal || presets[0] || null;
     }
 
-    function loadInitialState() {
-        if (config.hasShareParam) {
-            const cleaned = sanitizeBuildPayload(config.initialBuild, config.initialColors);
-            state.build = cleaned.build;
-            state.colors = cleaned.colors;
-            saveToSession();
-            return;
-        }
-        try {
-            const raw = window.sessionStorage.getItem(STORAGE_KEY);
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                const cleaned = sanitizeBuildPayload(parsed.build, parsed.colors);
-                state.build = cleaned.build;
-                state.colors = cleaned.colors;
+    function estimateLoadWattage(buildObj) {
+        const b = buildObj || state.build;
+        const cpu = getProduct(b.cpu);
+        const gpu = getProduct(b.gpu);
+        const cpuTdp = cpu && cpu.meta ? Number(cpu.meta.tdp || 65) : 65;
+        const gpuTdp = gpu && gpu.meta ? Number(gpu.meta.tdp || 0) : 0;
+        return cpuTdp + gpuTdp + 80;
+    }
+
+    function isCompatible(slotKey, candidate, buildObj) {
+        const b = buildObj || state.build;
+        const m = candidate.meta || {};
+        const cpu = getProduct(b.cpu);
+        const mobo = getProduct(b.motherboard);
+        const gpu = getProduct(b.gpu);
+        const pcCase = getProduct(b.case);
+        const cooler = getProduct(b.cooling);
+        const ram = getProduct(b.ram);
+
+        if (slotKey === 'motherboard') {
+            if (cpu && cpu.meta && cpu.meta.socket && m.socket !== cpu.meta.socket) {
+                return false;
             }
-        } catch (_err) {
-            // Ignore storage errors
+            if (ram && ram.meta && ram.meta.memory_type && m.memory_type !== ram.meta.memory_type) {
+                return false;
+            }
+            if (pcCase && pcCase.meta && Array.isArray(pcCase.meta.supported_form_factors)) {
+                if (!pcCase.meta.supported_form_factors.includes(m.form_factor)) {
+                    return false;
+                }
+            }
+        } else if (slotKey === 'ram') {
+            if (mobo && mobo.meta && mobo.meta.memory_type && m.memory_type !== mobo.meta.memory_type) {
+                return false;
+            }
+        } else if (slotKey === 'gpu') {
+            if (pcCase && pcCase.meta && pcCase.meta.max_gpu_mm && m.length_mm > pcCase.meta.max_gpu_mm) {
+                return false;
+            }
+        } else if (slotKey === 'case') {
+            const supported = Array.isArray(m.supported_form_factors) ? m.supported_form_factors : [];
+            if (mobo && mobo.meta && mobo.meta.form_factor && !supported.includes(mobo.meta.form_factor)) {
+                return false;
+            }
+            if (gpu && gpu.meta && gpu.meta.length_mm && m.max_gpu_mm && gpu.meta.length_mm > m.max_gpu_mm) {
+                return false;
+            }
+            if (cooler && cooler.meta && cooler.meta.height_mm && m.max_cooler_mm && cooler.meta.height_mm > m.max_cooler_mm) {
+                return false;
+            }
+        } else if (slotKey === 'psu') {
+            const loadW = estimateLoadWattage(b);
+            const recW = gpu && gpu.meta ? Number(gpu.meta.rec_psu_w || 450) : 450;
+            const minW = Math.max(loadW, recW - 100);
+            if (Number(m.wattage || 0) < minW) {
+                return false;
+            }
+        } else if (slotKey === 'cooling') {
+            if (pcCase && pcCase.meta && pcCase.meta.max_cooler_mm && m.height_mm > pcCase.meta.max_cooler_mm) {
+                return false;
+            }
         }
+
+        return true;
     }
 
-    function saveToSession() {
+    /**
+     * Keep motherboard, memory, case, cooling, and PSU silently compatible when a part changes.
+     */
+    function syncCompatibleParts(changedSlot) {
+        const notes = [];
+        const cpu = getProduct(state.build.cpu);
+
+        // 1. Ensure motherboard matches CPU socket
+        if (cpu) {
+            const currentMobo = getProduct(state.build.motherboard);
+            const cpuSocket = cpu.meta ? cpu.meta.socket : '';
+            if (!currentMobo || (cpuSocket && currentMobo.meta.socket !== cpuSocket)) {
+                const validMobo = getProductsByCategory('motherboards').find(function (mb) {
+                    return mb.meta && mb.meta.socket === cpuSocket;
+                });
+                if (validMobo) {
+                    state.build.motherboard = validMobo.id;
+                    if (changedSlot === 'cpu' && currentMobo) {
+                        notes.push('We updated your motherboard to match your new processor.');
+                    }
+                }
+            }
+        }
+
+        // 2. Ensure RAM matches Motherboard memory type (DDR4 vs DDR5)
+        const mobo = getProduct(state.build.motherboard);
+        if (mobo) {
+            const memType = mobo.meta ? mobo.meta.memory_type : '';
+            const currentRam = getProduct(state.build.ram);
+            if (currentRam && memType && currentRam.meta.memory_type !== memType) {
+                const validRam = getProductsByCategory('memory').find(function (r) {
+                    return r.meta && r.meta.memory_type === memType;
+                });
+                if (validRam) {
+                    state.build.ram = validRam.id;
+                    notes.push('We updated your memory (RAM) to match your processor and board.');
+                }
+            }
+
+            // 3. Ensure Case fits Motherboard form factor
+            const currentCase = getProduct(state.build.case);
+            if (currentCase && !isCompatible('case', currentCase, state.build)) {
+                const validCase = getProductsByCategory('cases').find(function (c) {
+                    return isCompatible('case', c, state.build);
+                });
+                if (validCase) {
+                    state.build.case = validCase.id;
+                    notes.push('We switched your case to one that fits your parts.');
+                }
+            }
+        }
+
+        // 4. Ensure Cooling is compatible (auto-pick only if CPU requires aftermarket cooler or existing cooler is incompatible)
+        const currentCooler = getProduct(state.build.cooling);
+        const needsCooler = cpu && cpu.id === 'xg-cpu-r7-7700x';
+        if ((needsCooler && !currentCooler) || (currentCooler && !isCompatible('cooling', currentCooler, state.build))) {
+            const preset = getMatchingPreset();
+            const presetCooler = preset && preset.parts && preset.parts.cooling ? getProduct(preset.parts.cooling) : null;
+            if (presetCooler && isCompatible('cooling', presetCooler, state.build)) {
+                state.build.cooling = presetCooler.id;
+            } else {
+                const fallbackCooler = getProductsByCategory('cooling').find(function (c) {
+                    return isCompatible('cooling', c, state.build);
+                });
+                state.build.cooling = fallbackCooler ? fallbackCooler.id : null;
+            }
+        }
+
+        // 5. Ensure PSU meets wattage if already chosen
+        const currentPsu = getProduct(state.build.psu);
+        if (currentPsu && !isCompatible('psu', currentPsu, state.build)) {
+            const validPsu = getProductsByCategory('power-supplies')
+                .sort(function (a, b) { return a.price - b.price; })
+                .find(function (p) { return isCompatible('psu', p, state.build); });
+            if (validPsu) {
+                state.build.psu = validPsu.id;
+                notes.push('We stepped up your power supply so your graphics card has enough power.');
+            }
+        }
+
+        state.compatMessage = notes.join(' ');
+    }
+
+    function getRecommendedIdForStep(stepKey) {
+        const preset = getMatchingPreset();
+        const presetId = preset && preset.parts ? preset.parts[stepKey] : null;
+        const presetProd = getProduct(presetId);
+        if (presetProd && isCompatible(stepKey, presetProd, state.build)) {
+            return presetProd.id;
+        }
+        const stepDef = steps.find(function (s) { return s.key === stepKey; }) ||
+            autoSteps.find(function (s) { return s.key === stepKey; });
+        if (!stepDef || !stepDef.category) {
+            return null;
+        }
+        const compatList = getProductsByCategory(stepDef.category)
+            .filter(function (p) { return isCompatible(stepKey, p, state.build); })
+            .sort(function (a, b) { return a.price - b.price; });
+        return compatList.length > 0 ? compatList[0].id : null;
+    }
+
+    function getChosenSlotKeys() {
+        return ['cpu', 'gpu', 'ram', 'storage', 'case', 'psu', 'motherboard', 'cooling'];
+    }
+
+    function getBuildTotal() {
+        return getChosenSlotKeys().reduce(function (sum, key) {
+            return sum + getPartPrice(getProduct(state.build[key]));
+        }, 0);
+    }
+
+    function getSelectedCount() {
+        return getChosenSlotKeys().filter(function (key) {
+            return Boolean(getProduct(state.build[key]));
+        }).length;
+    }
+
+    function saveSession() {
         try {
             window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+                stepIndex: state.stepIndex,
+                goal: state.goal,
+                budget: state.budget,
                 build: state.build,
                 colors: state.colors,
             }));
@@ -282,1282 +343,769 @@
         }
     }
 
-    function computePowerEstimate(buildObj) {
-        const cpu = buildObj.cpu ? products[buildObj.cpu] : null;
-        const gpu = buildObj.gpu ? products[buildObj.gpu] : null;
-        const hasCoreParts = Boolean(cpu || gpu || buildObj.motherboard);
-        const cpuTdp = cpu && cpu.meta ? Number(cpu.meta.tdp || 65) : 0;
-        const gpuTdp = gpu && gpu.meta ? Number(gpu.meta.tdp || 0) : 0;
-        const baseOverhead = hasCoreParts ? 85 : 0;
-        const estimatedLoad = cpuTdp + gpuTdp + baseOverhead;
-        const gpuRecPsu = gpu && gpu.meta ? Number(gpu.meta.rec_psu_w || 0) : 0;
-        const calcRec = estimatedLoad > 0 ? Math.ceil((estimatedLoad * 1.25) / 50) * 50 : 0;
-        const recommendedPsu = Math.max(gpuRecPsu, calcRec);
-        return { estimatedLoad: estimatedLoad, recommendedPsu: recommendedPsu };
-    }
-
-    function evaluateCompatibility(buildObj) {
-        const issues = [];
-        const pcCase = buildObj.case ? products[buildObj.case] : null;
-        const cpu = buildObj.cpu ? products[buildObj.cpu] : null;
-        const mb = buildObj.motherboard ? products[buildObj.motherboard] : null;
-        const gpu = buildObj.gpu ? products[buildObj.gpu] : null;
-        const ram = buildObj.ram ? products[buildObj.ram] : null;
-        const psu = buildObj.psu ? products[buildObj.psu] : null;
-        const cooler = buildObj.cooling ? products[buildObj.cooling] : null;
-
-        if (cpu && mb && cpu.meta.socket && mb.meta.socket && cpu.meta.socket !== mb.meta.socket) {
-            issues.push({
-                id: 'cpu-mb-socket',
-                message: 'CPU socket (' + cpu.meta.socket + ') does not match Motherboard (' + mb.meta.socket + ').',
-                fixStep: 'motherboard',
-                fixLabel: 'Fix in Motherboard',
-                steps: ['cpu', 'motherboard'],
-            });
-        }
-
-        if (ram && mb && ram.meta.memory_type && mb.meta.memory_type && ram.meta.memory_type !== mb.meta.memory_type) {
-            issues.push({
-                id: 'ram-mb-type',
-                message: 'Memory (' + ram.meta.memory_type + ') is incompatible with Motherboard (' + mb.meta.memory_type + ').',
-                fixStep: 'ram',
-                fixLabel: 'Fix in Memory',
-                steps: ['ram', 'motherboard'],
-            });
-        }
-
-        if (pcCase && mb && Array.isArray(pcCase.meta.supported_form_factors) && mb.meta.form_factor) {
-            if (!pcCase.meta.supported_form_factors.includes(mb.meta.form_factor)) {
-                issues.push({
-                    id: 'case-mb-ff',
-                    message: mb.meta.form_factor + ' board does not fit ' + pcCase.name + ' (' + pcCase.meta.supported_form_factors.join('/') + ').',
-                    fixStep: 'case',
-                    fixLabel: 'Fix in Case',
-                    steps: ['case', 'motherboard'],
-                });
-            }
-        }
-
-        if (pcCase && gpu && pcCase.meta.max_gpu_mm && gpu.meta.length_mm && gpu.meta.length_mm > pcCase.meta.max_gpu_mm) {
-            issues.push({
-                id: 'case-gpu-len',
-                message: 'GPU length (' + gpu.meta.length_mm + ' mm) exceeds case clearance (' + pcCase.meta.max_gpu_mm + ' mm).',
-                fixStep: 'gpu',
-                fixLabel: 'Fix in GPU',
-                steps: ['case', 'gpu'],
-            });
-        }
-
-        if (pcCase && cooler && pcCase.meta.max_cooler_mm && cooler.meta.cooler_type === 'Air Tower' && cooler.meta.height_mm > pcCase.meta.max_cooler_mm) {
-            issues.push({
-                id: 'case-cooler-ht',
-                message: 'Cooler height (' + cooler.meta.height_mm + ' mm) exceeds case clearance (' + pcCase.meta.max_cooler_mm + ' mm).',
-                fixStep: 'cooling',
-                fixLabel: 'Fix in Cooling',
-                steps: ['case', 'cooling'],
-            });
-        }
-
-        const power = computePowerEstimate(buildObj);
-        if (psu && power.recommendedPsu > 0 && psu.meta.wattage < power.recommendedPsu) {
-            issues.push({
-                id: 'psu-wattage',
-                message: 'PSU (' + psu.meta.wattage + 'W) is below recommended ' + power.recommendedPsu + 'W.',
-                fixStep: 'psu',
-                fixLabel: 'Fix in PSU',
-                steps: ['psu'],
-            });
-        }
-
-        return { issues: issues, power: power };
-    }
-
-    function getCandidateConflictReason(stepKey, candidate) {
-        if (stepKey === 'extras') {
-            return '';
-        }
-        const hypothetical = Object.assign({}, state.build);
-        hypothetical[stepKey] = candidate.id;
-        const result = evaluateCompatibility(hypothetical);
-        const relevant = result.issues.find(function (iss) {
-            return iss.steps.includes(stepKey);
-        });
-        return relevant ? relevant.message : '';
-    }
-
-    function getStepProducts(step) {
-        const list = [];
-        Object.keys(products).forEach(function (pid) {
-            const prod = products[pid];
-            if (step.categories && Array.isArray(step.categories)) {
-                if (step.categories.includes(prod.category)) {
-                    list.push(prod);
-                }
-            } else if (prod.category === step.category) {
-                list.push(prod);
-            }
-        });
-        return list;
-    }
-
-    function populateStepFilterControls(step) {
-        const stepProducts = getStepProducts(step);
-
-        const brands = Array.from(new Set(stepProducts.map((p) => p.brand).filter(Boolean))).sort();
-        brandSelect.textContent = '';
-        const allOpt = document.createElement('option');
-        allOpt.value = '';
-        allOpt.textContent = 'All brands';
-        brandSelect.appendChild(allOpt);
-        brands.forEach(function (b) {
-            const opt = document.createElement('option');
-            opt.value = b;
-            opt.textContent = b;
-            brandSelect.appendChild(opt);
-        });
-        brandSelect.value = brands.includes(state.filters.brand) ? state.filters.brand : '';
-        state.filters.brand = brandSelect.value;
-
-        nicheWrap.textContent = '';
-        const stepNiche = nicheFiltersConfig[step.key] || {};
-        const nicheKeys = Object.keys(stepNiche).slice(0, 3);
-        nicheKeys.forEach(function (nKey) {
-            const meta = stepNiche[nKey];
-            const wrap = document.createElement('div');
-            wrap.className = 'builder-niche-field';
-
-            const lbl = document.createElement('label');
-            lbl.setAttribute('for', 'builderNiche_' + nKey);
-            lbl.textContent = meta.label;
-
-            const sel = document.createElement('select');
-            sel.id = 'builderNiche_' + nKey;
-            sel.className = 'builder-select w-100';
-
-            const anyOpt = document.createElement('option');
-            anyOpt.value = '';
-            anyOpt.textContent = 'All';
-            sel.appendChild(anyOpt);
-
-            meta.values.forEach(function (val) {
-                const o = document.createElement('option');
-                o.value = val;
-                o.textContent = val;
-                sel.appendChild(o);
-            });
-
-            sel.value = state.filters.niche[nKey] || '';
-            sel.addEventListener('change', function () {
-                state.filters.niche[nKey] = sel.value;
-                visibleLimit = PAGE_SIZE;
-                renderPartsList();
-            });
-
-            wrap.appendChild(lbl);
-            wrap.appendChild(sel);
-            nicheWrap.appendChild(wrap);
-        });
-
-        extrasCatRow.textContent = '';
-        if (step.key === 'extras' && Array.isArray(step.categories)) {
-            extrasCatRow.hidden = false;
-            const cats = [{ slug: 'all', label: 'All' }].concat(
-                step.categories.map(function (cSlug) {
-                    const first = stepProducts.find((p) => p.category === cSlug);
-                    return { slug: cSlug, label: first ? first.category_label : cSlug };
-                })
-            );
-            cats.forEach(function (c) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'builder-extras-cat-pill' + (state.filters.extrasCat === c.slug ? ' is-active' : '');
-                btn.textContent = c.label;
-                btn.addEventListener('click', function () {
-                    state.filters.extrasCat = c.slug;
-                    visibleLimit = PAGE_SIZE;
-                    populateStepFilterControls(step);
-                    renderPartsList();
-                });
-                extrasCatRow.appendChild(btn);
-            });
-        } else {
-            extrasCatRow.hidden = true;
-        }
-
-        const hasMore = nicheKeys.length > 0 || step.key === 'extras';
-        if (moreFiltersBtn) {
-            moreFiltersBtn.hidden = !hasMore;
-            if (!hasMore && moreFiltersPopover) {
-                moreFiltersPopover.hidden = true;
-                moreFiltersBtn.setAttribute('aria-expanded', 'false');
-            }
-        }
-    }
-
-    function filterAndSortStepProducts(step) {
-        let items = getStepProducts(step);
-        const maxP = state.filters.maxPrice !== '' ? Number(state.filters.maxPrice) : null;
-
-        items = items.filter(function (p) {
-            if (step.key === 'extras' && state.filters.extrasCat !== 'all' && p.category !== state.filters.extrasCat) {
-                return false;
-            }
-            if (state.filters.brand && p.brand !== state.filters.brand) {
-                return false;
-            }
-            if (maxP !== null && !Number.isNaN(maxP) && maxP > 0 && getProductPrice(p.id) > maxP) {
-                return false;
-            }
-            for (const nKey of Object.keys(state.filters.niche)) {
-                const wanted = state.filters.niche[nKey];
-                if (wanted && String((p.niche && p.niche[nKey]) || '') !== wanted) {
-                    return false;
-                }
-            }
-            return true;
-        });
-
-        const sortKey = state.filters.sort || 'featured';
-        items.sort(function (a, b) {
-            if (sortKey === 'price-asc') {
-                return getProductPrice(a.id) - getProductPrice(b.id);
-            }
-            if (sortKey === 'price-desc') {
-                return getProductPrice(b.id) - getProductPrice(a.id);
-            }
-            if (sortKey === 'rating-desc') {
-                return (b.rating || 0) - (a.rating || 0);
-            }
-            if (sortKey === 'newest') {
-                return String(b.created_at || '').localeCompare(String(a.created_at || ''));
-            }
-            if (sortKey === 'bestselling') {
-                return (b.sales_count || 0) - (a.sales_count || 0);
-            }
-            if (sortKey === 'name-asc') {
-                return a.name.localeCompare(b.name);
-            }
-            return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-        });
-
-        return items;
-    }
-
-    function getRowSpecs(stepKey, prod) {
-        const m = prod.meta || {};
-        if (stepKey === 'case') {
-            const ffs = Array.isArray(m.supported_form_factors) ? m.supported_form_factors.join('/') : '';
-            const gpu = m.max_gpu_mm ? 'GPU ≤' + m.max_gpu_mm + 'mm' : '';
-            return [ffs, gpu].filter(Boolean);
-        }
-        if (stepKey === 'cpu') {
-            return [m.socket || '', m.tdp ? m.tdp + 'W' : '', m.igpu ? 'iGPU' : 'No iGPU'].filter(Boolean);
-        }
-        if (stepKey === 'motherboard') {
-            return [m.socket || '', m.form_factor || '', m.memory_type || ''].filter(Boolean);
-        }
-        if (stepKey === 'gpu') {
-            return [m.length_mm ? m.length_mm + 'mm' : '', m.tdp ? m.tdp + 'W' : '', m.rec_psu_w ? m.rec_psu_w + 'W+ PSU' : ''].filter(Boolean);
-        }
-        if (stepKey === 'ram') {
-            return Array.isArray(prod.specs_pills) ? prod.specs_pills.slice(0, 2) : [];
-        }
-        if (stepKey === 'psu') {
-            return [m.wattage ? m.wattage + 'W' : ''].concat((prod.specs_pills || []).slice(0, 1)).filter(Boolean);
-        }
-        if (stepKey === 'cooling') {
-            return [m.cooler_type || '', m.height_mm ? m.height_mm + 'mm' : ''].filter(Boolean);
-        }
-        if (stepKey === 'extras') {
-            return [prod.category_label || '', prod.stock || ''].filter(Boolean);
-        }
-        return Array.isArray(prod.specs_pills) ? prod.specs_pills.slice(0, 2) : [];
-    }
-
-    function renderColumnHeader(stepKey) {
-        if (!colHeaderEl) {
-            return;
-        }
-        colHeaderEl.textContent = '';
-        const cols = [
-            '',
-            'Part',
-            STEP_COL_LABELS[stepKey] || 'Specs',
-            'Price',
-            'Action',
-        ];
-        cols.forEach(function (label, idx) {
-            const span = document.createElement('span');
-            span.textContent = label;
-            if (idx >= 3) {
-                span.className = 'text-end';
-            }
-            colHeaderEl.appendChild(span);
-        });
-    }
-
-    function renderPreviewPanel(productId) {
-        if (!previewEmptyEl || !previewBodyEl) {
-            return;
-        }
-        const prod = productId ? products[productId] : null;
-        const step = steps[activeStepIdx];
-        if (!prod || !step) {
-            previewEmptyEl.hidden = false;
-            previewBodyEl.hidden = true;
-            return;
-        }
-
-        previewedProductId = productId;
-        previewEmptyEl.hidden = true;
-        previewBodyEl.hidden = false;
-
-        const media = getProductDisplayMedia(prod.id);
-        if (media.src) {
-            previewImgEl.src = media.src;
-            if (media.srcset) {
-                previewImgEl.srcset = media.srcset;
-            } else {
-                previewImgEl.removeAttribute('srcset');
-            }
-            previewImgEl.alt = media.alt;
-            previewImgEl.hidden = false;
-            previewPlaceholderEl.hidden = true;
-        } else {
-            previewImgEl.hidden = true;
-            previewPlaceholderEl.hidden = false;
-        }
-
-        previewBrandEl.textContent = prod.brand || prod.category_label;
-        previewStockEl.textContent = prod.stock;
-        previewNameEl.textContent = prod.name;
-        previewPriceEl.textContent = formatKsh(getProductPrice(prod.id));
-
-        const conflict = getCandidateConflictReason(step.key, prod);
-        if (conflict) {
-            previewConflictEl.textContent = conflict;
-            previewConflictEl.hidden = false;
-        } else {
-            previewConflictEl.hidden = true;
-        }
-
-        // Swatches
-        previewSwatchesEl.textContent = '';
-        const variantKeys = prod.variants ? Object.keys(prod.variants) : [];
-        if (variantKeys.length > 1) {
-            previewSwatchesEl.hidden = false;
-            const currentColor = state.colors[prod.id] || variantKeys[0];
-            variantKeys.forEach(function (colKey) {
-                const vData = prod.variants[colKey];
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'builder-swatch-btn' + (currentColor === colKey ? ' is-active' : '');
-                btn.style.backgroundColor = vData.hex || '#111827';
-                btn.setAttribute('aria-label', prod.name + ' colour: ' + vData.label);
-                btn.setAttribute('aria-pressed', String(currentColor === colKey));
-                btn.title = vData.label;
-                btn.addEventListener('click', function () {
-                    state.colors[prod.id] = colKey;
-                    saveToSession();
-                    renderPartsList();
-                    renderPreviewPanel(prod.id);
-                    renderSummary();
-                    announce(prod.name + ' colour changed to ' + vData.label);
-                });
-                previewSwatchesEl.appendChild(btn);
-            });
-        } else {
-            previewSwatchesEl.hidden = true;
-        }
-
-        // Full specs
-        previewSpecsEl.textContent = '';
-        const specsFull = Array.isArray(prod.specs_full) ? prod.specs_full : [];
-        specsFull.forEach(function (row) {
-            const wrap = document.createElement('div');
-            wrap.className = 'builder-preview-spec-row';
-            const dt = document.createElement('dt');
-            dt.textContent = row.label;
-            const dd = document.createElement('dd');
-            dd.className = 'mono-nums';
-            dd.textContent = row.value;
-            wrap.appendChild(dt);
-            wrap.appendChild(dd);
-            previewSpecsEl.appendChild(wrap);
-        });
-
-        const isSelected = step.key === 'extras'
-            ? state.build.extras.includes(prod.id)
-            : state.build[step.key] === prod.id;
-        previewSelectBtn.textContent = isSelected
-            ? (step.key === 'extras' ? '✓ Selected (Remove)' : '✓ Selected')
-            : (step.key === 'extras' ? 'Add extra' : 'Select part');
-        previewSelectBtn.onclick = function () {
-            selectPart(step.key, prod.id);
-        };
-        previewLinkEl.href = prod.url;
-
-        // Highlight active preview row
-        const rows = partsListEl.querySelectorAll('.builder-part-row');
-        rows.forEach(function (r) {
-            r.classList.toggle('is-previewed', r.dataset.productId === prod.id);
-        });
-    }
-
-    function renderPartsList() {
-        const step = steps[activeStepIdx];
-        if (!step) {
-            return;
-        }
-        renderColumnHeader(step.key);
-        const items = filterAndSortStepProducts(step);
-        partsListEl.textContent = '';
-
-        if (resultCountEl) {
-            resultCountEl.textContent = items.length + (items.length === 1 ? ' part' : ' parts');
-        }
-
-        if (items.length === 0) {
-            const empty = document.createElement('div');
-            empty.className = 'p-3 text-secondary small';
-            empty.textContent = 'No components match these filters. Clear brand or price filters.';
-            partsListEl.appendChild(empty);
-            if (showMoreWrap) {
-                showMoreWrap.hidden = true;
-            }
-            renderPreviewPanel(null);
-            return;
-        }
-
-        const slice = items.slice(0, visibleLimit);
-        if (showMoreWrap && showMoreBtn) {
-            const remaining = items.length - slice.length;
-            showMoreWrap.hidden = remaining <= 0;
-            showMoreBtn.textContent = 'Show ' + Math.min(remaining, PAGE_SIZE) + ' more (' + remaining + ' left)';
-        }
-
-        const selectedInStep = step.key === 'extras'
-            ? state.build.extras[0]
-            : state.build[step.key];
-        const defaultPreviewId = (previewedProductId && items.some((p) => p.id === previewedProductId))
-            ? previewedProductId
-            : (selectedInStep && items.some((p) => p.id === selectedInStep) ? selectedInStep : slice[0].id);
-
-        slice.forEach(function (prod) {
-            const isSelected = step.key === 'extras'
-                ? state.build.extras.includes(prod.id)
-                : state.build[step.key] === prod.id;
-            const conflictReason = getCandidateConflictReason(step.key, prod);
-            const media = getProductDisplayMedia(prod.id);
-            const price = getProductPrice(prod.id);
-
-            const row = document.createElement('div');
-            row.className = 'builder-part-row'
-                + (isSelected ? ' is-selected' : '')
-                + (conflictReason ? ' is-incompatible' : '')
-                + (prod.id === defaultPreviewId ? ' is-previewed' : '');
-            row.setAttribute('role', 'option');
-            row.setAttribute('aria-selected', String(isSelected));
-            row.setAttribute('tabindex', '0');
-            row.dataset.productId = prod.id;
-
-            // 1. Thumbnail
-            const thumb = document.createElement('div');
-            thumb.className = 'builder-row-thumb';
-            if (media.src) {
-                const img = document.createElement('img');
-                img.src = media.src;
-                if (media.srcset) {
-                    img.srcset = media.srcset;
-                }
-                img.sizes = '44px';
-                img.alt = '';
-                img.width = 40;
-                img.height = 40;
-                img.loading = 'lazy';
-                img.decoding = 'async';
-                thumb.appendChild(img);
-            } else {
-                const ph = document.createElement('span');
-                ph.className = 'builder-row-thumb-empty';
-                ph.textContent = 'No img';
-                thumb.appendChild(ph);
-            }
-            row.appendChild(thumb);
-
-            // 2. Title + Brand + Swatches + Inline Conflict
-            const main = document.createElement('div');
-            main.className = 'builder-row-main';
-
-            const titleLine = document.createElement('div');
-            titleLine.className = 'builder-row-title-line';
-            const nameEl = document.createElement('span');
-            nameEl.className = 'builder-row-name';
-            nameEl.textContent = prod.name;
-            titleLine.appendChild(nameEl);
-            if (prod.brand) {
-                const brandEl = document.createElement('span');
-                brandEl.className = 'builder-row-brand';
-                brandEl.textContent = prod.brand;
-                titleLine.appendChild(brandEl);
-            }
-            main.appendChild(titleLine);
-
-            const variantKeys = prod.variants ? Object.keys(prod.variants) : [];
-            if (variantKeys.length > 1) {
-                const swatchRow = document.createElement('div');
-                swatchRow.className = 'builder-row-swatches';
-                const currentColor = state.colors[prod.id] || variantKeys[0];
-                variantKeys.forEach(function (colKey) {
-                    const vData = prod.variants[colKey];
-                    const swBtn = document.createElement('button');
-                    swBtn.type = 'button';
-                    swBtn.className = 'builder-swatch-btn' + (currentColor === colKey ? ' is-active' : '');
-                    swBtn.style.backgroundColor = vData.hex || '#111827';
-                    swBtn.setAttribute('aria-label', prod.name + ' colour: ' + vData.label);
-                    swBtn.setAttribute('aria-pressed', String(currentColor === colKey));
-                    swBtn.title = vData.label;
-                    swBtn.addEventListener('click', function (ev) {
-                        ev.stopPropagation();
-                        state.colors[prod.id] = colKey;
-                        saveToSession();
-                        renderPartsList();
-                        renderPreviewPanel(prod.id);
-                        renderSummary();
-                        announce(prod.name + ' colour changed to ' + vData.label);
-                    });
-                    swatchRow.appendChild(swBtn);
-                });
-                main.appendChild(swatchRow);
-            }
-
-            if (conflictReason) {
-                const note = document.createElement('div');
-                note.className = 'builder-row-conflict';
-                note.textContent = conflictReason;
-                main.appendChild(note);
-            }
-            row.appendChild(main);
-
-            // 3. Aligned Specs
-            const specsCol = document.createElement('div');
-            specsCol.className = 'builder-row-specs mono-nums';
-            getRowSpecs(step.key, prod).forEach(function (sp) {
-                const spEl = document.createElement('span');
-                spEl.className = 'builder-row-spec-item';
-                spEl.textContent = sp;
-                specsCol.appendChild(spEl);
-            });
-            row.appendChild(specsCol);
-
-            // 4. Price
-            const priceEl = document.createElement('div');
-            priceEl.className = 'builder-row-price mono-nums';
-            priceEl.textContent = formatKsh(price);
-            row.appendChild(priceEl);
-
-            // 5. Select button
-            const actionWrap = document.createElement('div');
-            actionWrap.className = 'builder-row-action';
-            const selectBtn = document.createElement('button');
-            selectBtn.type = 'button';
-            selectBtn.className = 'builder-select-btn' + (isSelected ? ' is-selected' : '');
-            selectBtn.setAttribute('aria-pressed', String(isSelected));
-            selectBtn.textContent = isSelected
-                ? (step.key === 'extras' ? '✓ Added' : '✓ Selected')
-                : (step.key === 'extras' ? 'Add' : 'Select');
-            selectBtn.addEventListener('click', function (ev) {
-                ev.stopPropagation();
-                selectPart(step.key, prod.id);
-            });
-            actionWrap.appendChild(selectBtn);
-            row.appendChild(actionWrap);
-
-            // Row interactions: hover/focus previews, click/Enter selects
-            row.addEventListener('mouseenter', function () {
-                if (previewedProductId !== prod.id) {
-                    renderPreviewPanel(prod.id);
-                }
-            });
-            row.addEventListener('focus', function () {
-                if (previewedProductId !== prod.id) {
-                    renderPreviewPanel(prod.id);
-                }
-            });
-            row.addEventListener('click', function () {
-                renderPreviewPanel(prod.id);
-            });
-            row.addEventListener('keydown', function (ev) {
-                if (ev.key === 'ArrowDown') {
-                    ev.preventDefault();
-                    if (row.nextElementSibling) {
-                        row.nextElementSibling.focus();
-                    }
-                } else if (ev.key === 'ArrowUp') {
-                    ev.preventDefault();
-                    if (row.previousElementSibling) {
-                        row.previousElementSibling.focus();
-                    }
-                } else if (ev.key === 'Enter' || ev.key === ' ') {
-                    if (ev.target === row) {
-                        ev.preventDefault();
-                        selectPart(step.key, prod.id);
-                    }
-                }
-            });
-
-            partsListEl.appendChild(row);
-        });
-
-        renderPreviewPanel(defaultPreviewId);
-    }
-
-    function hideShareNotice() {
-        if (shareNoticeEl) {
-            shareNoticeEl.hidden = true;
-        }
-    }
-
-    function selectPart(stepKey, productId) {
-        activePresetId = null;
-        hideShareNotice();
-        if (stepKey === 'extras') {
-            const idx = state.build.extras.indexOf(productId);
-            if (idx >= 0) {
-                state.build.extras.splice(idx, 1);
-                announce('Removed ' + products[productId].name + ' from extras.');
-            } else {
-                state.build.extras.push(productId);
-                lastAddedSlot = 'storage';
-                announce('Added ' + products[productId].name + ' to extras.');
-            }
-        } else {
-            state.build[stepKey] = productId;
-            lastAddedSlot = stepKey;
-            announce('Selected ' + products[productId].name + '.');
-        }
-        previewedProductId = productId;
-        saveToSession();
-        renderAll();
-    }
-
-    function clearStepSelection(stepKey) {
-        activePresetId = null;
-        if (stepKey === 'extras') {
-            state.build.extras = [];
-        } else {
-            state.build[stepKey] = null;
-        }
-        saveToSession();
-        renderAll();
-        announce('Cleared selection for ' + stepMap.get(stepKey).step.label + '.');
-    }
-
-    function goToStep(stepKeyOrIndex) {
-        let nextIdx = activeStepIdx;
-        if (typeof stepKeyOrIndex === 'number') {
-            nextIdx = Math.max(0, Math.min(steps.length - 1, stepKeyOrIndex));
-        } else if (stepMap.has(stepKeyOrIndex)) {
-            nextIdx = stepMap.get(stepKeyOrIndex).index;
-        }
-        activeStepIdx = nextIdx;
-        previewedProductId = null;
-        visibleLimit = PAGE_SIZE;
-        state.filters.brand = '';
-        state.filters.maxPrice = '';
-        state.filters.niche = {};
-        state.filters.extrasCat = 'all';
-        maxPriceInput.value = '';
-        renderStepHeaderAndFilters();
-        renderAccordion();
-        renderPartsList();
-        renderStepTracker();
-    }
-
-    function renderAccordion() {
-        if (!accordionEl || !activeWorkspaceEl) {
-            return;
-        }
-        const { issues } = evaluateCompatibility(state.build);
-        const conflictSteps = new Set();
-        issues.forEach(function (iss) {
-            iss.steps.forEach((s) => conflictSteps.add(s));
-        });
-
-        const items = Array.from(accordionEl.querySelectorAll('.builder-acc-item'));
-        items.forEach(function (item, idx) {
-            const key = item.dataset.accStep;
-            const step = steps[idx];
-            const isOpen = idx === activeStepIdx;
-            const trigger = item.querySelector('[data-acc-trigger]');
-            const chosenEl = item.querySelector('[data-acc-chosen]');
-            const priceEl = item.querySelector('[data-acc-price]');
-            const actionEl = item.querySelector('[data-acc-action]');
-
-            item.classList.toggle('is-open', isOpen);
-            item.classList.toggle('has-conflict', conflictSteps.has(key));
-            if (trigger) {
-                trigger.setAttribute('aria-expanded', String(isOpen));
-            }
-
-            let isChosen = false;
-            let chosenText = step && step.optional ? 'Optional' : 'Not selected';
-            let chosenPrice = '';
-
-            if (key === 'extras') {
-                if (state.build.extras.length > 0) {
-                    isChosen = true;
-                    chosenText = state.build.extras.length + ' extra' + (state.build.extras.length === 1 ? '' : 's');
-                    const exSum = state.build.extras.reduce((sum, id) => sum + getProductPrice(id), 0);
-                    chosenPrice = formatKsh(exSum);
-                }
-            } else if (state.build[key] && products[state.build[key]]) {
-                isChosen = true;
-                chosenText = products[state.build[key]].name;
-                chosenPrice = formatKsh(getProductPrice(state.build[key]));
-            }
-
-            item.classList.toggle('is-chosen', isChosen);
-            if (chosenEl) {
-                chosenEl.textContent = chosenText;
-            }
-            if (priceEl) {
-                priceEl.textContent = chosenPrice;
-            }
-            if (actionEl) {
-                actionEl.textContent = isOpen ? 'Active' : (isChosen ? 'Change' : 'Pick');
-            }
-
-            if (isOpen) {
-                item.appendChild(activeWorkspaceEl);
-            }
-        });
-    }
-
-    function renderStepHeaderAndFilters() {
-        const step = steps[activeStepIdx];
-        stepTitleEl.textContent = step.title;
-        stepDescEl.textContent = step.description;
-        gridLegendEl.textContent = 'Available parts for ' + step.title;
-        stepCounterEl.textContent = (activeStepIdx + 1) + '/' + steps.length;
-
-        const hasSelection = step.key === 'extras'
-            ? state.build.extras.length > 0
-            : Boolean(state.build[step.key]);
-        clearStepBtn.hidden = !(step.optional && hasSelection);
-
-        prevStepBtn.disabled = activeStepIdx === 0;
-        nextStepBtn.disabled = activeStepIdx === steps.length - 1;
-
-        populateStepFilterControls(step);
-    }
-
-    function renderStepTracker() {
-        const { issues } = evaluateCompatibility(state.build);
-        const conflictSteps = new Set();
-        issues.forEach(function (iss) {
-            iss.steps.forEach((s) => conflictSteps.add(s));
-        });
-
-        const buttons = Array.from(stepTracker.querySelectorAll('.builder-step-btn'));
-        buttons.forEach(function (btn, idx) {
-            const key = btn.dataset.stepKey;
-            const isActive = idx === activeStepIdx;
-            const isChosen = key === 'extras'
-                ? state.build.extras.length > 0
-                : Boolean(state.build[key]);
-            const hasConflict = conflictSteps.has(key);
-
-            btn.classList.toggle('is-active', isActive);
-            btn.classList.toggle('is-chosen', isChosen);
-            btn.classList.toggle('has-conflict', hasConflict);
-            if (isActive) {
-                btn.setAttribute('aria-current', 'step');
-            } else {
-                btn.removeAttribute('aria-current');
-            }
-        });
-    }
-
-    function renderVisualDiagram(power) {
-        const pcCase = state.build.case ? products[state.build.case] : null;
-        visualCaseName.textContent = pcCase ? pcCase.name : 'No case selected';
-        powerSummaryEl.textContent = power.estimatedLoad > 0
-            ? (power.estimatedLoad + 'W · Rec ' + power.recommendedPsu + 'W+')
-            : '0 W';
-
-        const slotKeys = ['cpu', 'ram', 'gpu', 'storage', 'psu'];
-        slotKeys.forEach(function (slotKey) {
-            const slotEl = document.querySelector('[data-vslot="' + slotKey + '"]');
-            if (!slotEl) {
+    function loadInitialState() {
+        if (config.hasShareParam && config.initialBuild) {
+            const hasAnyShared = Object.values(config.initialBuild).some(Boolean);
+            if (hasAnyShared) {
+                state.build = { ...EMPTY_BUILD, ...config.initialBuild };
+                state.colors = { ...(config.initialColors || {}) };
+                syncCompatibleParts('');
+                state.stepIndex = steps.length - 1;
                 return;
             }
-            const pid = state.build[slotKey];
-            const prod = pid ? products[pid] : null;
-            slotEl.classList.toggle('is-filled', Boolean(prod));
-            slotEl.classList.remove('is-just-added');
-            if (prod && !prefersReducedMotion && lastAddedSlot === slotKey) {
-                void slotEl.offsetWidth;
-                slotEl.classList.add('is-just-added');
-            }
-        });
-        lastAddedSlot = null;
-    }
-
-    function renderCompatibilityUI(compatResult) {
-        const issues = compatResult.issues;
-
-        compatBanner.textContent = '';
-        if (issues.length === 0) {
-            compatBanner.hidden = true;
-        } else {
-            compatBanner.hidden = false;
-            issues.forEach(function (iss) {
-                const row = document.createElement('div');
-                row.className = 'builder-compat-item';
-
-                const msg = document.createElement('span');
-                msg.textContent = iss.message;
-
-                const fixBtn = document.createElement('button');
-                fixBtn.type = 'button';
-                fixBtn.className = 'builder-link-btn flex-shrink-0';
-                fixBtn.textContent = iss.fixLabel;
-                fixBtn.addEventListener('click', function () {
-                    closeMobileSheet();
-                    goToStep(iss.fixStep);
-                });
-
-                row.appendChild(msg);
-                row.appendChild(fixBtn);
-                compatBanner.appendChild(row);
-            });
         }
 
-        summaryCompatEl.textContent = '';
-        summaryCompatEl.classList.remove('is-ok', 'is-warn');
-        if (issues.length > 0) {
-            summaryCompatEl.classList.add('is-warn');
-            summaryCompatEl.textContent = issues.length + ' compatibility ' + (issues.length === 1 ? 'note' : 'notes') + ' below.';
-        } else {
-            summaryCompatEl.classList.add('is-ok');
-            summaryCompatEl.textContent = 'No compatibility conflicts.';
-        }
-    }
-
-    function renderSummary() {
-        const compat = evaluateCompatibility(state.build);
-        renderVisualDiagram(compat.power);
-        renderCompatibilityUI(compat);
-
-        summaryListEl.textContent = '';
-        let subtotal = 0;
-        let selectedCount = 0;
-        const waLines = ['Hello XGAMERtechnologies, here is my custom PC build:'];
-
-        steps.forEach(function (step) {
-            if (step.key === 'extras') {
-                state.build.extras.forEach(function (exId) {
-                    const prod = products[exId];
-                    if (!prod) {
-                        return;
+        try {
+            const raw = window.sessionStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (typeof parsed.goal === 'string') {
+                        state.goal = parsed.goal;
                     }
-                    selectedCount++;
-                    const price = getProductPrice(exId);
-                    subtotal += price;
-                    const colorLabel = getProductColorLabel(exId);
-                    const fullName = prod.name + (colorLabel ? ' (' + colorLabel + ')' : '');
-                    waLines.push('- Extra: ' + fullName + ' — ' + formatKsh(price));
-                    summaryListEl.appendChild(createSummaryRow(step, prod, fullName, price, true));
-                });
-                return;
+                    if (typeof parsed.budget === 'string') {
+                        state.budget = parsed.budget;
+                    }
+                    if (parsed.build && typeof parsed.build === 'object') {
+                        Object.keys(EMPTY_BUILD).forEach(function (k) {
+                            const pid = parsed.build[k];
+                            if (typeof pid === 'string' && getProduct(pid)) {
+                                state.build[k] = pid;
+                            }
+                        });
+                    }
+                    if (parsed.colors && typeof parsed.colors === 'object') {
+                        state.colors = parsed.colors;
+                    }
+                    if (typeof parsed.stepIndex === 'number' && parsed.stepIndex >= 0 && parsed.stepIndex < steps.length) {
+                        state.stepIndex = parsed.stepIndex;
+                    }
+                }
             }
-
-            const pid = state.build[step.key];
-            const prod = pid ? products[pid] : null;
-            if (prod) {
-                selectedCount++;
-                const price = getProductPrice(pid);
-                subtotal += price;
-                const colorLabel = getProductColorLabel(pid);
-                const fullName = prod.name + (colorLabel ? ' (' + colorLabel + ')' : '');
-                waLines.push('- ' + step.label + ': ' + fullName + ' — ' + formatKsh(price));
-                summaryListEl.appendChild(createSummaryRow(step, prod, fullName, price, false));
-            } else {
-                summaryListEl.appendChild(createEmptySummaryRow(step));
-            }
-        });
-
-        const total = subtotal + assemblyFee;
-        subtotalEl.textContent = formatKsh(subtotal);
-        totalEl.textContent = formatKsh(total);
-        partCountLabel.textContent = selectedCount + ' part' + (selectedCount === 1 ? '' : 's');
-
-        if (mobileTotalEl) {
-            mobileTotalEl.textContent = formatKsh(total);
+        } catch (_err) {
+            // Ignore malformed sessionStorage
         }
-        if (mobileMetaEl) {
-            mobileMetaEl.textContent = selectedCount + ' part' + (selectedCount === 1 ? '' : 's')
-                + ' · ' + compat.power.estimatedLoad + ' W';
-        }
-
-        if (compat.power.estimatedLoad > 0) {
-            waLines.push('Estimated Load: ' + compat.power.estimatedLoad + 'W (Recommended PSU: ' + compat.power.recommendedPsu + 'W+)');
-        }
-        waLines.push('Estimated Total: ' + formatKsh(total));
-        whatsappLink.href = 'https://wa.me/' + whatsappDigits + '?text=' + encodeURIComponent(waLines.join('\n'));
-
-        presetRows.forEach(function (row) {
-            row.classList.toggle('is-active', row.dataset.presetRow === activePresetId);
-        });
-    }
-
-    function createSummaryRow(step, prod, displayName, price, isExtra) {
-        const li = document.createElement('li');
-        li.className = 'builder-receipt-row';
-
-        const stepEl = document.createElement('span');
-        stepEl.className = 'builder-receipt-step';
-        stepEl.textContent = isExtra ? 'Extra' : step.label;
-
-        const nameBtn = document.createElement('button');
-        nameBtn.type = 'button';
-        nameBtn.className = 'builder-receipt-name';
-        nameBtn.textContent = displayName;
-        nameBtn.title = displayName;
-        nameBtn.addEventListener('click', function () {
-            closeMobileSheet();
-            goToStep(step.key);
-        });
-
-        const priceEl = document.createElement('span');
-        priceEl.className = 'builder-receipt-price mono-nums';
-        priceEl.textContent = formatKsh(price);
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.className = 'builder-receipt-remove';
-        removeBtn.textContent = '×';
-        removeBtn.setAttribute('aria-label', 'Remove ' + prod.name);
-        removeBtn.addEventListener('click', function () {
-            activePresetId = null;
-            if (isExtra) {
-                state.build.extras = state.build.extras.filter((id) => id !== prod.id);
-            } else {
-                state.build[step.key] = null;
-            }
-            saveToSession();
-            renderAll();
-            announce('Removed ' + prod.name);
-        });
-
-        li.appendChild(stepEl);
-        li.appendChild(nameBtn);
-        li.appendChild(priceEl);
-        li.appendChild(removeBtn);
-        return li;
-    }
-
-    function createEmptySummaryRow(step) {
-        const li = document.createElement('li');
-        li.className = 'builder-receipt-row is-empty';
-
-        const stepEl = document.createElement('span');
-        stepEl.className = 'builder-receipt-step';
-        stepEl.textContent = step.label;
-
-        const dashEl = document.createElement('span');
-        dashEl.textContent = step.optional ? 'Optional' : '—';
-
-        const pickBtn = document.createElement('button');
-        pickBtn.type = 'button';
-        pickBtn.className = 'builder-link-btn';
-        pickBtn.textContent = 'Pick';
-        pickBtn.setAttribute('aria-label', 'Pick ' + step.label);
-        pickBtn.addEventListener('click', function () {
-            closeMobileSheet();
-            goToStep(step.key);
-        });
-
-        li.appendChild(stepEl);
-        li.appendChild(dashEl);
-        li.appendChild(pickBtn);
-        return li;
-    }
-
-    function renderAll() {
-        renderStepHeaderAndFilters();
-        renderAccordion();
-        renderStepTracker();
-        renderPartsList();
-        renderSummary();
-    }
-
-    function applyPreset(presetId) {
-        const preset = presets.find((p) => p.id === presetId);
-        if (!preset) {
-            return;
-        }
-        hideShareNotice();
-        const cleaned = sanitizeBuildPayload(preset.parts, state.colors);
-        state.build = cleaned.build;
-        activePresetId = presetId;
-        lastAddedSlot = 'gpu';
-        saveToSession();
-        closePresetsPopover();
-        renderAll();
-        announce('Loaded ' + preset.name + ' preset.');
     }
 
     function buildShareUrl() {
         const tokens = [];
-        steps.forEach(function (step) {
-            if (step.key === 'extras') {
-                state.build.extras.forEach(function (pid) {
-                    const col = state.colors[pid];
-                    tokens.push(col ? (pid + '.' + col) : pid);
-                });
+        getChosenSlotKeys().forEach(function (k) {
+            const pid = state.build[k];
+            if (pid) {
+                const col = state.colors[pid];
+                tokens.push(col ? pid + '.' + col : pid);
+            }
+        });
+        const base = window.location.origin + window.location.pathname;
+        return tokens.length > 0 ? base + '?build=' + encodeURIComponent(tokens.join(',')) : base;
+    }
+
+    function buildWhatsAppUrl() {
+        const lines = ['Hello XGAMERtechnologies, please check this custom PC build for me:'];
+        const labels = {
+            cpu: 'Processor (CPU)',
+            gpu: 'Graphics card (GPU)',
+            ram: 'Memory (RAM)',
+            storage: 'Storage (SSD)',
+            case: 'Case',
+            psu: 'Power supply (PSU)',
+            motherboard: 'Motherboard',
+            cooling: 'Cooling',
+        };
+        getChosenSlotKeys().forEach(function (k) {
+            const prod = getProduct(state.build[k]);
+            if (prod) {
+                const col = state.colors[prod.id];
+                const colText = col && prod.variants && prod.variants[col] ? ' (' + prod.variants[col].label + ')' : '';
+                lines.push('- ' + labels[k] + ': ' + prod.name + colText + ' — ' + formatKsh(getPartPrice(prod)));
+            }
+        });
+        lines.push('Total: ' + formatKsh(getBuildTotal()) + ' (Free Nairobi assembly)');
+        return 'https://wa.me/' + whatsappDigits + '?text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    function applyPreset(preset) {
+        if (!preset || !preset.parts) {
+            return;
+        }
+        state.build = { ...EMPTY_BUILD };
+        Object.keys(preset.parts).forEach(function (k) {
+            if (k in state.build && getProduct(preset.parts[k])) {
+                state.build[k] = preset.parts[k];
+            }
+        });
+        state.compatMessage = '';
+        syncCompatibleParts('');
+    }
+
+    function updateTopBar() {
+        const currentStep = steps[state.stepIndex] || steps[0];
+        const total = getBuildTotal();
+        const count = getSelectedCount();
+
+        if (stepIndicatorEl) {
+            stepIndicatorEl.textContent = 'Step ' + (state.stepIndex + 1) + ' of ' + steps.length;
+        }
+        if (totalTopEl) {
+            totalTopEl.textContent = 'Total: ' + formatKsh(total);
+        }
+        if (progressBarEl) {
+            progressBarEl.value = state.stepIndex + 1;
+        }
+        if (summaryCountEl) {
+            summaryCountEl.textContent = String(count);
+        }
+        if (summaryListEl) {
+            if (count === 0) {
+                summaryListEl.innerHTML = '<li class="wizard-summary-empty">No parts chosen yet. Pick your goal below to get started.</li>';
             } else {
-                const pid = state.build[step.key];
-                if (pid) {
-                    const col = state.colors[pid];
-                    tokens.push(col ? (pid + '.' + col) : pid);
+                const slotNames = {
+                    cpu: 'Processor',
+                    gpu: 'Graphics card',
+                    ram: 'Memory',
+                    storage: 'Storage',
+                    case: 'Case',
+                    psu: 'Power supply',
+                    motherboard: 'Motherboard (auto)',
+                    cooling: 'Cooling (auto)',
+                };
+                summaryListEl.innerHTML = getChosenSlotKeys().map(function (k) {
+                    const p = getProduct(state.build[k]);
+                    if (!p) {
+                        return '';
+                    }
+                    return '<li class="wizard-summary-item">' +
+                        '<span class="wizard-summary-role">' + escHtml(slotNames[k]) + '</span>' +
+                        '<span class="wizard-summary-name">' + escHtml(p.name) + '</span>' +
+                        '<span class="wizard-summary-price mono-nums">' + escHtml(formatKsh(getPartPrice(p))) + '</span>' +
+                        '</li>';
+                }).join('');
+            }
+        }
+
+        if (compatBannerEl) {
+            if (state.compatMessage && state.stepIndex > 0) {
+                compatBannerEl.textContent = state.compatMessage;
+                compatBannerEl.hidden = false;
+            } else {
+                compatBannerEl.hidden = true;
+            }
+        }
+
+        // Footer nav visibility (steps 2 to 7)
+        const isMiddleStep = state.stepIndex > 0 && state.stepIndex < steps.length - 1;
+        if (footerNavEl) {
+            footerNavEl.hidden = !isMiddleStep;
+        }
+        if (isMiddleStep && nextBtn && currentStep) {
+            const isLastPickStep = state.stepIndex === steps.length - 2;
+            nextBtn.textContent = isLastPickStep ? 'Review my build' : 'Next';
+        }
+    }
+
+    function renderGoalStep(step) {
+        const preset = getMatchingPreset();
+        const presetTotal = preset ? preset.total : 0;
+        const keyNames = [];
+        if (preset && preset.parts) {
+            ['cpu', 'gpu', 'ram', 'storage'].forEach(function (k) {
+                const p = getProduct(preset.parts[k]);
+                if (p) {
+                    keyNames.push(p.name);
+                }
+            });
+        }
+
+        const goalsHtml = goals.map(function (g) {
+            const active = state.goal === g.id;
+            return '<button type="button" class="wizard-choice-tile' + (active ? ' is-selected' : '') + '" data-goal-id="' + escHtml(g.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                '<span class="wizard-choice-title">' + escHtml(g.label) + '</span>' +
+                '<span class="wizard-choice-desc">' + escHtml(g.description) + '</span>' +
+                '</button>';
+        }).join('');
+
+        const budgetsHtml = budgets.map(function (b) {
+            const active = state.budget === b.id;
+            return '<button type="button" class="wizard-budget-pill' + (active ? ' is-selected' : '') + '" data-budget-id="' + escHtml(b.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+                '<span class="wizard-budget-label">' + escHtml(b.label) + '</span>' +
+                '<span class="wizard-budget-hint">' + escHtml(b.hint) + '</span>' +
+                '</button>';
+        }).join('');
+
+        stageEl.innerHTML =
+            '<section class="wizard-screen" aria-labelledby="wizardHeading">' +
+            '  <h1 id="wizardHeading" class="wizard-heading" tabindex="-1">' + escHtml(step.title) + '</h1>' +
+            '  <p class="wizard-lead">' + escHtml(step.explanation) + '</p>' +
+            '  <div class="wizard-section">' +
+            '    <div class="wizard-goal-grid" role="group" aria-label="Main use for this PC">' + goalsHtml + '</div>' +
+            '  </div>' +
+            '  <div class="wizard-section">' +
+            '    <h2 class="wizard-subheading">What is your budget?</h2>' +
+            '    <div class="wizard-budget-grid" role="group" aria-label="Budget range">' + budgetsHtml + '</div>' +
+            '  </div>' +
+            (preset ? (
+                '<div class="wizard-suggested-box" aria-label="Our suggested build">' +
+                '  <div class="wizard-suggested-top">' +
+                '    <div>' +
+                '      <span class="wizard-suggested-eyebrow">Our suggested build</span>' +
+                '      <h2 class="wizard-suggested-title">' + escHtml(preset.name) + '</h2>' +
+                '      <p class="wizard-suggested-desc">' + escHtml(preset.subtitle) + '</p>' +
+                '    </div>' +
+                '    <div class="wizard-suggested-price mono-nums">' + escHtml(formatKsh(presetTotal)) + '</div>' +
+                '  </div>' +
+                '  <p class="wizard-suggested-parts">' + escHtml(keyNames.join(' · ')) + '</p>' +
+                '  <div class="wizard-suggested-actions">' +
+                '    <button type="button" id="useSuggestedBtn" class="builder-btn-primary wizard-cta-lg">Use this build</button>' +
+                '    <button type="button" id="customiseStepsBtn" class="builder-btn-outline wizard-cta-lg">Customise step by step</button>' +
+                '  </div>' +
+                '</div>'
+            ) : '') +
+            '</section>';
+    }
+
+    function getFilteredCompatibleParts(step) {
+        const all = getProductsByCategory(step.category);
+        let compat = all.filter(function (p) {
+            return isCompatible(step.key, p, state.build);
+        });
+
+        const hiddenCount = all.length - compat.length;
+
+        if (state.filters.brand) {
+            compat = compat.filter(function (p) {
+                return p.brand === state.filters.brand;
+            });
+        }
+        const maxP = Number(state.filters.maxPrice || 0);
+        if (maxP > 0) {
+            compat = compat.filter(function (p) {
+                return getPartPrice(p) <= maxP;
+            });
+        }
+
+        if (state.filters.sort === 'price-desc') {
+            compat.sort(function (a, b) { return b.price - a.price; });
+        } else {
+            compat.sort(function (a, b) { return a.price - b.price; });
+        }
+
+        return { items: compat, hiddenCount: hiddenCount, allBrands: Array.from(new Set(all.map(function (p) { return p.brand; }).filter(Boolean))).sort() };
+    }
+
+    function getTierLabels(count) {
+        if (count === 1) {
+            return ['Good'];
+        }
+        if (count === 2) {
+            return ['Good', 'Best'];
+        }
+        return ['Good', 'Better', 'Best'];
+    }
+
+    function renderPartStep(step) {
+        const recId = getRecommendedIdForStep(step.key);
+        // On Power supply step, auto-pick compatible PSU if none selected yet
+        if (step.key === 'psu' && !state.build.psu && recId) {
+            state.build.psu = recId;
+            saveSession();
+            updateTopBar();
+        }
+        if (!state.build[step.key] && recId && step.key !== 'gpu') {
+            // Keep unselected until user clicks or skips, EXCEPT PSU which says "We picked a compatible one for you"
+        }
+
+        const filtered = getFilteredCompatibleParts(step);
+        const compatParts = filtered.items;
+        const limit = state.showAllOptions ? compatParts.length : 3;
+        const visibleParts = compatParts.slice(0, limit);
+        const tierLabels = getTierLabels(visibleParts.length);
+
+        const selectedId = state.build[step.key];
+        const goalObj = goals.find(function (g) { return g.id === state.goal; });
+        const goalName = goalObj ? goalObj.label : 'your build';
+
+        const compatHint = filtered.hiddenCount > 0
+            ? '<p class="wizard-compat-note">Some options are hidden because they will not fit the parts you chose. Here are options that do.</p>'
+            : '';
+
+        const psuAutoNote = step.key === 'psu'
+            ? '<p class="wizard-compat-note">We picked a compatible one for you based on your parts. You can change it below or click Next.</p>'
+            : '';
+
+        const cardsHtml = visibleParts.length === 0
+            ? '<div class="wizard-empty-box"><p>No parts match those advanced filters.</p><button type="button" id="resetFiltersBtn" class="builder-btn-outline">Show all compatible options</button></div>'
+            : visibleParts.map(function (prod, idx) {
+                const isSelected = selectedId === prod.id;
+                const isRec = recId === prod.id;
+                const tier = idx < 3 ? tierLabels[idx] : 'Option ' + (idx + 1);
+                const img = getPartImage(prod);
+                const price = getPartPrice(prod);
+
+                const specsHtml = (prod.plain_specs || []).map(function (sp) {
+                    return '<div class="wizard-spec-row"><dt>' + escHtml(sp.label) + '</dt><dd>' + escHtml(sp.value) + '</dd></div>';
+                }).join('');
+
+                let swatchesHtml = '';
+                if (prod.variants && Object.keys(prod.variants).length > 1) {
+                    const activeCol = state.colors[prod.id] || Object.keys(prod.variants)[0];
+                    swatchesHtml = '<div class="wizard-swatches" role="group" aria-label="Color options">' +
+                        Object.keys(prod.variants).map(function (colKey) {
+                            const v = prod.variants[colKey];
+                            const isColActive = activeCol === colKey;
+                            return '<button type="button" class="wizard-swatch-btn' + (isColActive ? ' is-selected' : '') + '" data-swatch-prod="' + escHtml(prod.id) + '" data-swatch-col="' + escHtml(colKey) + '" aria-pressed="' + (isColActive ? 'true' : 'false') + '">' +
+                                '<span class="wizard-swatch-dot wizard-swatch-dot--' + escHtml(colKey) + '"></span>' +
+                                '<span>' + escHtml(v.label) + '</span>' +
+                                '</button>';
+                        }).join('') +
+                        '</div>';
+                }
+
+                return '<article class="wizard-part-card' + (isSelected ? ' is-selected' : '') + (isRec ? ' is-recommended' : '') + '">' +
+                    '  <div class="wizard-part-top">' +
+                    '    <span class="wizard-tier-label">' + escHtml(tier) + '</span>' +
+                    (isRec ? '<span class="wizard-rec-tag">Recommended for you · Fits ' + escHtml(goalName) + '</span>' : '') +
+                    '  </div>' +
+                    '  <div class="wizard-part-main">' +
+                    '    <div class="wizard-part-thumb">' +
+                    (img.src ? '<img src="' + escHtml(img.src) + '" srcset="' + escHtml(img.srcset) + '" sizes="96px" alt="' + escHtml(img.alt) + '" width="96" height="96" loading="lazy">' : '') +
+                    '    </div>' +
+                    '    <div class="wizard-part-info">' +
+                    '      <h2 class="wizard-part-name">' + escHtml(prod.name) + '</h2>' +
+                    '      <p class="wizard-part-goodfor">' + escHtml(prod.good_for) + '</p>' +
+                    swatchesHtml +
+                    '    </div>' +
+                    '    <div class="wizard-part-aside">' +
+                    '      <div class="wizard-part-price mono-nums">' + escHtml(formatKsh(price)) + '</div>' +
+                    '      <button type="button" class="' + (isSelected ? 'builder-btn-primary' : 'builder-btn-outline') + ' wizard-choose-btn" data-select-part="' + escHtml(prod.id) + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
+                    (isSelected ? 'Selected' : 'Choose') +
+                    '      </button>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <details class="wizard-details">' +
+                    '    <summary class="wizard-details-summary">Details</summary>' +
+                    '    <dl class="wizard-spec-list">' + specsHtml + '</dl>' +
+                    '  </details>' +
+                    '</article>';
+            }).join('');
+
+        const seeMoreHtml = (!state.showAllOptions && compatParts.length > 3)
+            ? '<button type="button" id="seeMoreOptionsBtn" class="wizard-text-link">See more options (' + (compatParts.length - 3) + ' more)</button>'
+            : '';
+
+        const brandOptions = filtered.allBrands.map(function (b) {
+            return '<option value="' + escHtml(b) + '"' + (state.filters.brand === b ? ' selected' : '') + '>' + escHtml(b) + '</option>';
+        }).join('');
+
+        const advancedHtml =
+            '<div class="wizard-advanced-wrap">' +
+            '  <button type="button" id="advancedToggleBtn" class="wizard-text-link" aria-expanded="' + (state.advancedOpen ? 'true' : 'false') + '" aria-controls="advancedPanel">' +
+            (state.advancedOpen ? 'Hide advanced options' : 'Advanced options') +
+            '  </button>' +
+            '  <div id="advancedPanel" class="wizard-advanced-panel"' + (state.advancedOpen ? '' : ' hidden') + '>' +
+            '    <div class="wizard-advanced-grid">' +
+            '      <label class="wizard-field"><span>Brand</span><select id="advBrandSelect"><option value="">All brands</option>' + brandOptions + '</select></label>' +
+            '      <label class="wizard-field"><span>Sort by</span><select id="advSortSelect"><option value="price-asc"' + (state.filters.sort === 'price-asc' ? ' selected' : '') + '>Price: low to high</option><option value="price-desc"' + (state.filters.sort === 'price-desc' ? ' selected' : '') + '>Price: high to low</option></select></label>' +
+            '      <label class="wizard-field"><span>Max price (Ksh)</span><input id="advMaxPriceInput" type="number" min="0" step="1000" placeholder="Any" value="' + escHtml(state.filters.maxPrice) + '"></label>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>';
+
+        stageEl.innerHTML =
+            '<section class="wizard-screen" aria-labelledby="wizardHeading">' +
+            '  <div class="wizard-step-head">' +
+            '    <h1 id="wizardHeading" class="wizard-heading" tabindex="-1">' + escHtml(step.title) + '</h1>' +
+            '    <button type="button" id="whatsThisBtn" class="wizard-help-btn" aria-expanded="' + (state.whatsThisOpen ? 'true' : 'false') + '" aria-controls="whatsThisPanel">What&#39;s this?</button>' +
+            '  </div>' +
+            '  <div id="whatsThisPanel" class="wizard-help-box"' + (state.whatsThisOpen ? '' : ' hidden') + '>' + escHtml(step.whats_this) + '</div>' +
+            '  <p class="wizard-lead">' + escHtml(step.explanation) + '</p>' +
+            compatHint +
+            psuAutoNote +
+            '  <div class="wizard-cards-stack">' + cardsHtml + '</div>' +
+            '  <div class="wizard-below-cards">' + seeMoreHtml + advancedHtml + '</div>' +
+            '</section>';
+    }
+
+    function renderReviewStep(step) {
+        // Auto-fill any missing essential compatibility parts if user jumped here
+        syncCompatibleParts('');
+        if (!state.build.motherboard) {
+            state.build.motherboard = getRecommendedIdForStep('motherboard');
+        }
+        if (!state.build.psu) {
+            state.build.psu = getRecommendedIdForStep('psu');
+        }
+
+        const primarySlots = [
+            { key: 'cpu', label: 'Processor (CPU)', stepIdx: 1 },
+            { key: 'gpu', label: 'Graphics card (GPU)', stepIdx: 2 },
+            { key: 'ram', label: 'Memory (RAM)', stepIdx: 3 },
+            { key: 'storage', label: 'Storage (SSD)', stepIdx: 4 },
+            { key: 'case', label: 'Case', stepIdx: 5 },
+            { key: 'psu', label: 'Power supply (PSU)', stepIdx: 6 },
+        ];
+
+        const primaryRowsHtml = primarySlots.map(function (slot) {
+            const prod = getProduct(state.build[slot.key]);
+            if (!prod) {
+                return '<div class="wizard-review-row">' +
+                    '  <div class="wizard-review-body">' +
+                    '    <span class="wizard-review-role">' + escHtml(slot.label) + '</span>' +
+                    '    <span class="wizard-review-name wizard-muted">Not selected</span>' +
+                    '  </div>' +
+                    '  <div class="wizard-review-end">' +
+                    '    <button type="button" class="wizard-text-link" data-jump-step="' + slot.stepIdx + '">Choose</button>' +
+                    '  </div>' +
+                    '</div>';
+            }
+            const img = getPartImage(prod);
+            const col = state.colors[prod.id];
+            const colLabel = col && prod.variants && prod.variants[col] ? ' · ' + prod.variants[col].label : '';
+            return '<div class="wizard-review-row">' +
+                '  <div class="wizard-review-thumb">' +
+                (img.src ? '<img src="' + escHtml(img.src) + '" alt="' + escHtml(img.alt) + '" width="56" height="56" loading="lazy">' : '') +
+                '  </div>' +
+                '  <div class="wizard-review-body">' +
+                '    <span class="wizard-review-role">' + escHtml(slot.label) + '</span>' +
+                '    <span class="wizard-review-name">' + escHtml(prod.name + colLabel) + '</span>' +
+                '  </div>' +
+                '  <div class="wizard-review-end">' +
+                '    <span class="wizard-review-price mono-nums">' + escHtml(formatKsh(getPartPrice(prod))) + '</span>' +
+                '    <button type="button" class="wizard-text-link" data-jump-step="' + slot.stepIdx + '">Change</button>' +
+                '  </div>' +
+                '</div>';
+        }).join('');
+
+        const autoRowsHtml = autoSteps.map(function (aStep) {
+            const prod = getProduct(state.build[aStep.key]);
+            const isEditing = state.reviewAdvancedSlot === aStep.key;
+            let pickerHtml = '';
+            if (isEditing) {
+                const options = getProductsByCategory(aStep.category).filter(function (p) {
+                    return isCompatible(aStep.key, p, state.build);
+                });
+                pickerHtml = '<div class="wizard-auto-picker">' +
+                    options.map(function (opt) {
+                        const active = state.build[aStep.key] === opt.id;
+                        return '<button type="button" class="wizard-auto-option' + (active ? ' is-selected' : '') + '" data-auto-slot="' + escHtml(aStep.key) + '" data-auto-prod="' + escHtml(opt.id) + '">' +
+                            '<span>' + escHtml(opt.name) + '</span>' +
+                            '<span class="mono-nums">' + escHtml(formatKsh(opt.price)) + '</span>' +
+                            '</button>';
+                    }).join('') +
+                    '</div>';
+            }
+
+            return '<div class="wizard-review-auto-item">' +
+                '  <div class="wizard-review-row">' +
+                '    <div class="wizard-review-body">' +
+                '      <span class="wizard-review-role">' + escHtml(aStep.label) + ' · We picked a compatible one for you</span>' +
+                '      <span class="wizard-review-name">' + escHtml(prod ? prod.name : 'Included with processor (stock cooler)') + '</span>' +
+                '    </div>' +
+                '    <div class="wizard-review-end">' +
+                '      <span class="wizard-review-price mono-nums">' + escHtml(prod ? formatKsh(getPartPrice(prod)) : 'Included') + '</span>' +
+                '      <button type="button" class="wizard-text-link" data-toggle-auto="' + escHtml(aStep.key) + '">' + (isEditing ? 'Done' : 'Change') + '</button>' +
+                '    </div>' +
+                '  </div>' +
+                pickerHtml +
+                '</div>';
+        }).join('');
+
+        const total = getBuildTotal();
+        const waUrl = buildWhatsAppUrl();
+
+        stageEl.innerHTML =
+            '<section class="wizard-screen" aria-labelledby="wizardHeading">' +
+            '  <h1 id="wizardHeading" class="wizard-heading" tabindex="-1">' + escHtml(step.title) + '</h1>' +
+            '  <p class="wizard-lead">' + escHtml(step.explanation) + '</p>' +
+            '  <div class="wizard-reassure">Our team will check this build for you before you pay.</div>' +
+            '  <div class="wizard-review-card">' + primaryRowsHtml + '</div>' +
+            '  <details class="wizard-auto-details"' + (state.reviewAdvancedSlot ? ' open' : '') + '>' +
+            '    <summary class="wizard-auto-summary">Advanced: Motherboard &amp; Cooling (auto-picked for compatibility)</summary>' +
+            '    <div class="wizard-review-card wizard-review-auto-card">' + autoRowsHtml + '</div>' +
+            '  </details>' +
+            '  <div class="wizard-total-box">' +
+            '    <div>' +
+            '      <div class="wizard-total-label">Total price</div>' +
+            '      <div class="wizard-total-sub">Includes free assembly in Nairobi</div>' +
+            '    </div>' +
+            '    <div class="wizard-total-value mono-nums">' + escHtml(formatKsh(total)) + '</div>' +
+            '  </div>' +
+            '  <div class="wizard-finish-actions">' +
+            '    <a href="' + escHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="builder-btn-primary wizard-wa-btn">Send my build on WhatsApp</a>' +
+            '    <div class="wizard-secondary-links">' +
+            '      <button type="button" id="copyShareBtn" class="wizard-text-link">Copy share link</button>' +
+            '      <button type="button" id="printQuoteBtn" class="wizard-text-link">Print quote</button>' +
+            '      <button type="button" id="startOverBtn" class="wizard-text-link">Start over</button>' +
+            '    </div>' +
+            '    <div id="shareCopyStatus" class="wizard-copy-status" role="status" hidden>Share link copied.</div>' +
+            '    <div id="startOverConfirm" class="wizard-confirm-bar"' + (state.confirmReset ? '' : ' hidden') + '>' +
+            '      <span>Clear your current build and start from Step 1?</span>' +
+            '      <div class="wizard-confirm-btns">' +
+            '        <button type="button" id="confirmResetYes" class="builder-btn-danger">Yes, start over</button>' +
+            '        <button type="button" id="confirmResetNo" class="builder-btn-outline">Keep build</button>' +
+            '      </div>' +
+            '    </div>' +
+            '  </div>' +
+            '</section>';
+    }
+
+    function render(focusHeading) {
+        const step = steps[state.stepIndex] || steps[0];
+        updateTopBar();
+
+        if (step.key === 'goal') {
+            renderGoalStep(step);
+        } else if (step.key === 'review') {
+            renderReviewStep(step);
+        } else {
+            renderPartStep(step);
+        }
+
+        saveSession();
+
+        if (focusHeading) {
+            const heading = document.getElementById('wizardHeading');
+            if (heading) {
+                heading.focus({ preventScroll: false });
+            }
+            window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+    }
+
+    function goToStep(newIndex) {
+        if (newIndex < 0 || newIndex >= steps.length) {
+            return;
+        }
+        state.stepIndex = newIndex;
+        state.showAllOptions = false;
+        state.advancedOpen = false;
+        state.whatsThisOpen = false;
+        state.reviewAdvancedSlot = null;
+        state.confirmReset = false;
+        state.filters = { brand: '', maxPrice: '', sort: 'price-asc' };
+        render(true);
+        const s = steps[newIndex];
+        announce('Step ' + (newIndex + 1) + ' of ' + steps.length + ': ' + s.title);
+    }
+
+    // Top summary drawer toggle
+    if (summaryToggleBtn && summaryDrawerEl) {
+        summaryToggleBtn.addEventListener('click', function () {
+            const isOpen = summaryToggleBtn.getAttribute('aria-expanded') === 'true';
+            summaryToggleBtn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+            summaryDrawerEl.hidden = isOpen;
+        });
+    }
+
+    // Bottom navigation buttons
+    if (backBtn) {
+        backBtn.addEventListener('click', function () {
+            goToStep(state.stepIndex - 1);
+        });
+    }
+
+    if (skipBtn) {
+        skipBtn.addEventListener('click', function () {
+            const step = steps[state.stepIndex];
+            if (step && step.category) {
+                const recId = getRecommendedIdForStep(step.key);
+                if (recId) {
+                    state.build[step.key] = recId;
+                    syncCompatibleParts(step.key);
                 }
             }
+            goToStep(state.stepIndex + 1);
         });
-        const url = new URL(window.location.href);
-        url.search = tokens.length > 0 ? ('?build=' + encodeURIComponent(tokens.join(','))) : '';
-        return url.toString();
     }
 
-    function openPresetsPopover() {
-        if (!presetsPopover || !presetsToggleBtn) {
-            return;
-        }
-        presetsPopover.hidden = false;
-        presetsToggleBtn.setAttribute('aria-expanded', 'true');
-    }
-
-    function closePresetsPopover() {
-        if (!presetsPopover || !presetsToggleBtn || presetsPopover.hidden) {
-            return;
-        }
-        presetsPopover.hidden = true;
-        presetsToggleBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    function closeMoreFilters() {
-        if (!moreFiltersPopover || !moreFiltersBtn || moreFiltersPopover.hidden) {
-            return;
-        }
-        moreFiltersPopover.hidden = true;
-        moreFiltersBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    function openMobileSheet() {
-        if (!summaryPanel || !summaryBackdrop) {
-            return;
-        }
-        summaryPanel.classList.add('is-sheet-open');
-        summaryBackdrop.hidden = false;
-        if (mobileOpenBtn) {
-            mobileOpenBtn.setAttribute('aria-expanded', 'true');
-        }
-        if (sheetCloseBtn) {
-            sheetCloseBtn.focus();
-        }
-    }
-
-    function closeMobileSheet() {
-        if (!summaryPanel || !summaryBackdrop) {
-            return;
-        }
-        if (!summaryPanel.classList.contains('is-sheet-open')) {
-            return;
-        }
-        summaryPanel.classList.remove('is-sheet-open');
-        summaryBackdrop.hidden = true;
-        if (mobileOpenBtn) {
-            mobileOpenBtn.setAttribute('aria-expanded', 'false');
-            mobileOpenBtn.focus();
-        }
-    }
-
-    // Event bindings
-    if (stepTracker) {
-        stepTracker.addEventListener('click', function (event) {
-            const btn = event.target.closest('.builder-step-btn');
-            if (btn && btn.dataset.stepKey) {
-                goToStep(btn.dataset.stepKey);
+    if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+            const step = steps[state.stepIndex];
+            if (step && step.category && !state.build[step.key]) {
+                const recId = getRecommendedIdForStep(step.key);
+                if (recId) {
+                    state.build[step.key] = recId;
+                    syncCompatibleParts(step.key);
+                }
             }
+            goToStep(state.stepIndex + 1);
         });
     }
 
-    if (accordionEl) {
-        accordionEl.addEventListener('click', function (event) {
-            const trigger = event.target.closest('[data-acc-trigger]');
-            if (trigger && trigger.dataset.accTrigger) {
-                goToStep(trigger.dataset.accTrigger);
+    // Delegated stage events
+    stageEl.addEventListener('click', function (e) {
+        const goalBtn = e.target.closest('[data-goal-id]');
+        if (goalBtn) {
+            state.goal = goalBtn.getAttribute('data-goal-id') || 'gaming';
+            render(false);
+            return;
+        }
+
+        const budgetBtn = e.target.closest('[data-budget-id]');
+        if (budgetBtn) {
+            state.budget = budgetBtn.getAttribute('data-budget-id') || '110k-160k';
+            render(false);
+            return;
+        }
+
+        if (e.target.closest('#useSuggestedBtn')) {
+            applyPreset(getMatchingPreset());
+            goToStep(steps.length - 1);
+            return;
+        }
+
+        if (e.target.closest('#customiseStepsBtn')) {
+            applyPreset(getMatchingPreset());
+            goToStep(1);
+            return;
+        }
+
+        if (e.target.closest('#whatsThisBtn')) {
+            state.whatsThisOpen = !state.whatsThisOpen;
+            render(false);
+            return;
+        }
+
+        const swatchBtn = e.target.closest('[data-swatch-prod]');
+        if (swatchBtn) {
+            const pid = swatchBtn.getAttribute('data-swatch-prod');
+            const col = swatchBtn.getAttribute('data-swatch-col');
+            if (pid && col) {
+                state.colors[pid] = col;
+                render(false);
             }
-        });
-    }
+            return;
+        }
 
-    if (presetsToggleBtn) {
-        presetsToggleBtn.addEventListener('click', function () {
-            if (presetsPopover.hidden) {
-                openPresetsPopover();
-            } else {
-                closePresetsPopover();
+        const selectBtn = e.target.closest('[data-select-part]');
+        if (selectBtn) {
+            const pid = selectBtn.getAttribute('data-select-part');
+            const step = steps[state.stepIndex];
+            if (pid && step && step.key) {
+                state.build[step.key] = pid;
+                syncCompatibleParts(step.key);
+                render(false);
+                const prod = getProduct(pid);
+                if (prod) {
+                    announce('Selected ' + prod.name);
+                }
             }
-        });
-    }
+            return;
+        }
 
-    if (presetsCloseBtn) {
-        presetsCloseBtn.addEventListener('click', closePresetsPopover);
-    }
+        if (e.target.closest('#seeMoreOptionsBtn')) {
+            state.showAllOptions = true;
+            render(false);
+            return;
+        }
 
-    presetButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            applyPreset(btn.dataset.presetId);
-        });
-    });
+        if (e.target.closest('#advancedToggleBtn')) {
+            state.advancedOpen = !state.advancedOpen;
+            render(false);
+            return;
+        }
 
-    if (moreFiltersBtn) {
-        moreFiltersBtn.addEventListener('click', function () {
-            const nextHidden = !moreFiltersPopover.hidden;
-            moreFiltersPopover.hidden = nextHidden;
-            moreFiltersBtn.setAttribute('aria-expanded', String(!nextHidden));
-        });
-    }
+        if (e.target.closest('#resetFiltersBtn')) {
+            state.filters = { brand: '', maxPrice: '', sort: 'price-asc' };
+            render(false);
+            return;
+        }
 
-    if (showMoreBtn) {
-        showMoreBtn.addEventListener('click', function () {
-            visibleLimit += PAGE_SIZE;
-            renderPartsList();
-        });
-    }
+        const jumpBtn = e.target.closest('[data-jump-step]');
+        if (jumpBtn) {
+            const idx = Number(jumpBtn.getAttribute('data-jump-step'));
+            if (!Number.isNaN(idx)) {
+                goToStep(idx);
+            }
+            return;
+        }
 
-    brandSelect.addEventListener('change', function () {
-        state.filters.brand = brandSelect.value;
-        visibleLimit = PAGE_SIZE;
-        renderPartsList();
-    });
+        const toggleAutoBtn = e.target.closest('[data-toggle-auto]');
+        if (toggleAutoBtn) {
+            const slot = toggleAutoBtn.getAttribute('data-toggle-auto');
+            state.reviewAdvancedSlot = state.reviewAdvancedSlot === slot ? null : slot;
+            render(false);
+            return;
+        }
 
-    maxPriceInput.addEventListener('input', function () {
-        state.filters.maxPrice = maxPriceInput.value;
-        visibleLimit = PAGE_SIZE;
-        renderPartsList();
-    });
+        const autoOptBtn = e.target.closest('[data-auto-slot]');
+        if (autoOptBtn) {
+            const slot = autoOptBtn.getAttribute('data-auto-slot');
+            const pid = autoOptBtn.getAttribute('data-auto-prod');
+            if (slot && pid) {
+                state.build[slot] = pid;
+                syncCompatibleParts(slot);
+                state.reviewAdvancedSlot = null;
+                render(false);
+            }
+            return;
+        }
 
-    sortSelect.addEventListener('change', function () {
-        state.filters.sort = sortSelect.value;
-        visibleLimit = PAGE_SIZE;
-        renderPartsList();
-    });
-
-    clearStepBtn.addEventListener('click', function () {
-        clearStepSelection(steps[activeStepIdx].key);
-    });
-
-    prevStepBtn.addEventListener('click', function () {
-        goToStep(activeStepIdx - 1);
-    });
-
-    nextStepBtn.addEventListener('click', function () {
-        goToStep(activeStepIdx + 1);
-    });
-
-    if (shareBtn) {
-        shareBtn.addEventListener('click', function () {
+        if (e.target.closest('#copyShareBtn')) {
             const url = buildShareUrl();
-            window.history.replaceState(null, '', url);
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(function () {
-                    shareBtn.textContent = 'Copied!';
+                    const statusEl = document.getElementById('shareCopyStatus');
+                    if (statusEl) {
+                        statusEl.hidden = false;
+                    }
                     announce('Share link copied to clipboard.');
-                    window.setTimeout(function () {
-                        shareBtn.textContent = 'Save & Share';
-                    }, 2200);
                 }).catch(function () {
-                    announce('Share URL updated in address bar.');
+                    window.prompt('Copy this share link:', url);
                 });
             } else {
-                announce('Share URL updated in address bar.');
+                window.prompt('Copy this share link:', url);
             }
-        });
-    }
+            return;
+        }
 
-    if (printBtn) {
-        printBtn.addEventListener('click', function () {
+        if (e.target.closest('#printQuoteBtn')) {
+            if (printDateEl) {
+                printDateEl.textContent = 'Date: ' + new Date().toLocaleDateString('en-KE');
+            }
             window.print();
-        });
-    }
+            return;
+        }
 
-    if (resetBtn && resetConfirmBar) {
-        resetBtn.addEventListener('click', function () {
-            resetConfirmBar.hidden = false;
-            if (resetNoBtn) {
-                resetNoBtn.focus();
-            }
-        });
-        resetNoBtn.addEventListener('click', function () {
-            resetConfirmBar.hidden = true;
-            resetBtn.focus();
-        });
-        resetYesBtn.addEventListener('click', function () {
-            activePresetId = null;
-            hideShareNotice();
-            state.build = {
-                case: null,
-                cpu: null,
-                motherboard: null,
-                gpu: null,
-                ram: null,
-                storage: null,
-                psu: null,
-                cooling: null,
-                extras: [],
-            };
+        if (e.target.closest('#startOverBtn')) {
+            state.confirmReset = true;
+            render(false);
+            return;
+        }
+
+        if (e.target.closest('#confirmResetNo')) {
+            state.confirmReset = false;
+            render(false);
+            return;
+        }
+
+        if (e.target.closest('#confirmResetYes')) {
+            state.build = { ...EMPTY_BUILD };
             state.colors = {};
-            resetConfirmBar.hidden = true;
-            saveToSession();
-            window.history.replaceState(null, '', window.location.pathname);
-            renderAll();
-            announce('Build reset.');
-        });
-    }
-
-    if (mobileOpenBtn) {
-        mobileOpenBtn.addEventListener('click', openMobileSheet);
-    }
-    if (sheetCloseBtn) {
-        sheetCloseBtn.addEventListener('click', closeMobileSheet);
-    }
-    if (summaryBackdrop) {
-        summaryBackdrop.addEventListener('click', closeMobileSheet);
-    }
-
-    document.addEventListener('click', function (event) {
-        if (presetsPopover && !presetsPopover.hidden) {
-            if (!event.target.closest('.builder-presets-wrap')) {
-                closePresetsPopover();
+            state.compatMessage = '';
+            state.confirmReset = false;
+            try {
+                window.sessionStorage.removeItem(STORAGE_KEY);
+            } catch (_err) {
+                // Ignore
             }
-        }
-        if (moreFiltersPopover && !moreFiltersPopover.hidden) {
-            if (!event.target.closest('.builder-more-filters-wrap')) {
-                closeMoreFilters();
-            }
+            goToStep(0);
         }
     });
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            closeMobileSheet();
-            closePresetsPopover();
-            closeMoreFilters();
+    stageEl.addEventListener('change', function (e) {
+        if (e.target.id === 'advBrandSelect') {
+            state.filters.brand = e.target.value;
+            render(false);
+        } else if (e.target.id === 'advSortSelect') {
+            state.filters.sort = e.target.value;
+            render(false);
+        } else if (e.target.id === 'advMaxPriceInput') {
+            state.filters.maxPrice = e.target.value;
+            render(false);
         }
     });
 
+    // Initialize
     loadInitialState();
-    renderAll();
+    render(false);
 })();

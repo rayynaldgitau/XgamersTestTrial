@@ -7,7 +7,7 @@ require_once __DIR__ . '/includes/catalog-helpers.php';
 require_once __DIR__ . '/includes/builder-presets.php';
 
 $pageTitle = 'PC Builder | XGAMERtechnologies Nairobi';
-$pageDescription = 'Configure your custom gaming or workstation PC online with live compatibility checks, power estimates, Ksh pricing, and WhatsApp quote export.';
+$pageDescription = 'Build a custom PC step by step in plain language. Compatible parts, Ksh pricing, free Nairobi assembly, and WhatsApp quote.';
 $activePage = 'pc-builder';
 $extraScripts = ['assets/js/pc-builder.js'];
 
@@ -126,36 +126,108 @@ function extract_builder_meta(array $product): array
     return $meta;
 }
 
-// Build indexed catalog of whitelisted products for PC Builder
-$productIndex = [];
-foreach (PRODUCTS as $product) {
-    $productIndex[$product['id']] = $product;
+/**
+ * Plain-language summary and beginner-friendly spec labels for builder parts.
+ *
+ * @return array{good_for: string, plain_specs: array<int, array{label: string, value: string}>}
+ */
+function build_beginner_copy(array $product): array
+{
+    $id = (string) ($product['id'] ?? '');
+    $niche = $product['niche'] ?? [];
+    $specs = $product['specs'] ?? [];
+
+    $goodForMap = [
+        'xg-cpu-r5-5600' => 'Great for study, everyday work, and smooth 1080p gaming.',
+        'xg-cpu-i5-13400f' => 'Fast 10-core processor for multitasking, office work, and gaming.',
+        'xg-cpu-r7-7700x' => 'Top speed for heavy video editing, 3D design, and demanding games.',
+        'xg-gpu-rx-6600' => 'Best-value graphics for smooth 1080p games and everyday video.',
+        'xg-gpu-rtx-4060' => 'Great for modern games at high settings and fast video exports.',
+        'xg-gpu-rtx-4070s' => 'Built for 1440p/4K gaming and heavy 3D rendering.',
+        'xg-ram-16-ddr4' => 'Plenty of desk space for study, lots of browser tabs, and gaming.',
+        'xg-ram-32-ddr5' => 'Extra-fast, roomy memory for video editing, 3D work, and heavy multitasking.',
+        'xg-ssd-1tb-pcie4' => 'Fast startup and enough space for Windows, apps, photos, and ~15 games.',
+        'xg-ssd-4tb-pcie4' => 'Huge, ultra-fast drive for large video projects and big game libraries.',
+        'xg-case-compact-matx' => 'Compact, tidy size with a mesh front to keep parts cool.',
+        'xg-case-nzxt-h5' => 'Roomy mid-size case with great airflow and a clear glass side.',
+        'xg-psu-450w' => 'Reliable everyday power for starter and mid-range builds.',
+        'xg-psu-650w' => 'Steady power with extra room for gaming graphics cards.',
+        'xg-psu-850w' => 'High-capacity gold-rated power for top-tier graphics and quiet running.',
+        'xg-mb-b550m' => 'Compact board with built-in Wi-Fi for AMD Ryzen 5000 processors.',
+        'xg-mb-b760m' => 'Modern board with fast DDR5 memory support for Intel processors.',
+        'xg-mb-b650-atx' => 'Full-size board with Wi-Fi and fast DDR5 support for Ryzen 7000.',
+        'xg-cool-ak400' => 'Quiet air cooler that keeps everyday and gaming processors cool.',
+        'xg-cool-h100-aio' => 'Liquid cooler for heavy video editing and high-speed processors.',
+    ];
+
+    $labelMap = [
+        'Socket' => 'Socket (connector shape)',
+        'Cores' => 'Cores (workers inside)',
+        'Base Clock' => 'Base speed (everyday pace)',
+        'TDP' => 'Power and heat used',
+        'Integrated Graphics' => 'Built-in display output',
+        'VRAM' => 'VRAM (memory for graphics)',
+        'Interface' => 'Slot connection',
+        'Length' => 'Card length (must fit case)',
+        'Recommended PSU' => 'Suggested power supply',
+        'Capacity' => 'Capacity (how much it holds)',
+        'Memory Type' => 'Memory generation',
+        'Speed' => 'Data speed',
+        'Kit Size' => 'Sticks included',
+        'Storage Type' => 'Drive type',
+        'Form Factor' => 'Size standard',
+        'Max GPU Length' => 'Max graphics card length',
+        'Max Cooler Height' => 'Max cooler height',
+        'Side Panel' => 'Side window',
+        'Wattage' => 'Wattage (total power)',
+        'Efficiency' => 'Energy efficiency rating',
+        'Modular' => 'Detachable cables',
+        'Cooler Type' => 'Cooling style',
+        'Height' => 'Cooler height',
+        'Socket Support' => 'Fits processors',
+        'Chipset' => 'Board series',
+    ];
+
+    $plainSpecs = [];
+    foreach ($specs as $secRows) {
+        if (!is_array($secRows)) {
+            continue;
+        }
+        foreach ($secRows as $k => $v) {
+            if (!is_string($v) || $v === '') {
+                continue;
+            }
+            $plainLabel = $labelMap[(string) $k] ?? (string) $k;
+            $plainSpecs[] = ['label' => $plainLabel, 'value' => $v];
+        }
+    }
+
+    $goodFor = $goodForMap[$id] ?? (string) ($product['summary'] ?? 'Compatible part selected for your build.');
+    if ($plainSpecs === [] && is_array($niche)) {
+        foreach ($niche as $k => $v) {
+            if (is_string($v) && $v !== '') {
+                $prettyKey = ucwords(str_replace('_', ' ', (string) $k));
+                $plainSpecs[] = ['label' => $labelMap[$prettyKey] ?? $prettyKey, 'value' => $v];
+            }
+        }
+    }
+
+    return [
+        'good_for' => $goodFor,
+        'plain_specs' => array_slice($plainSpecs, 0, 6),
+    ];
 }
 
+// Collect all categories used in visible wizard steps + auto-picked compatibility steps
 $builderCategorySlugs = [];
-foreach (BUILDER_STEPS as $step) {
+foreach (array_merge(BUILDER_STEPS, BUILDER_AUTO_STEPS) as $step) {
     if (!empty($step['category'])) {
         $builderCategorySlugs[] = $step['category'];
-    }
-    if (!empty($step['categories']) && is_array($step['categories'])) {
-        foreach ($step['categories'] as $cSlug) {
-            $builderCategorySlugs[] = $cSlug;
-        }
     }
 }
 $builderCategorySlugs = array_values(array_unique($builderCategorySlugs));
 
 $builderProducts = [];
-$stepNicheFilters = [];
-foreach (BUILDER_STEPS as $step) {
-    $sKey = $step['key'];
-    if (!empty($step['category'])) {
-        $stepNicheFilters[$sKey] = get_category_niche_options(PRODUCTS, $step['category']);
-    } else {
-        $stepNicheFilters[$sKey] = [];
-    }
-}
-
 foreach (PRODUCTS as $product) {
     if (!in_array($product['category'], $builderCategorySlugs, true)) {
         continue;
@@ -212,27 +284,7 @@ foreach (PRODUCTS as $product) {
         }
     }
 
-    $specPills = [];
-    foreach (($product['niche'] ?? []) as $nVal) {
-        if (is_string($nVal) && $nVal !== '') {
-            $specPills[] = $nVal;
-        }
-    }
-    if ($specPills === [] && !empty($product['size'])) {
-        $specPills[] = (string) $product['size'];
-    }
-
-    $specFlat = [];
-    foreach (($product['specs'] ?? []) as $secLabel => $secRows) {
-        if (!is_array($secRows)) {
-            continue;
-        }
-        foreach ($secRows as $k => $v) {
-            if (is_string($v) && $v !== '') {
-                $specFlat[] = ['label' => (string) $k, 'value' => $v];
-            }
-        }
-    }
+    $beginnerCopy = build_beginner_copy($product);
 
     $builderProducts[$product['id']] = [
         'id' => $product['id'],
@@ -243,13 +295,9 @@ foreach (PRODUCTS as $product) {
         'price' => (int) $product['price'],
         'availability' => (string) ($product['availability'] ?? 'in-stock'),
         'stock' => (string) ($product['stock'] ?? 'In Stock'),
-        'rating' => (float) ($product['rating'] ?? 4.5),
-        'sales_count' => (int) ($product['sales_count'] ?? 0),
-        'created_at' => (string) ($product['created_at'] ?? ''),
         'featured' => !empty($product['featured']),
-        'niche' => $product['niche'] ?? [],
-        'specs_pills' => array_slice($specPills, 0, 4),
-        'specs_full' => array_slice($specFlat, 0, 8),
+        'good_for' => $beginnerCopy['good_for'],
+        'plain_specs' => $beginnerCopy['plain_specs'],
         'image_src' => $baseImage['src'],
         'image_srcset' => $baseImage['srcset'],
         'alt' => (string) ($product['alt'] ?? $product['name']),
@@ -262,19 +310,19 @@ foreach (PRODUCTS as $product) {
 
 // Strictly validate ?build= share URL against whitelisted product IDs and step categories
 $initialBuild = [
-    'case' => null,
     'cpu' => null,
     'motherboard' => null,
     'gpu' => null,
     'ram' => null,
     'storage' => null,
+    'case' => null,
     'psu' => null,
     'cooling' => null,
-    'extras' => [],
 ];
 $initialColors = [];
 $shareNotice = '';
 
+$allSlotDefs = array_merge(BUILDER_STEPS, BUILDER_AUTO_STEPS);
 $rawBuild = filter_input(INPUT_GET, 'build', FILTER_UNSAFE_RAW);
 if (is_string($rawBuild) && $rawBuild !== '') {
     $tokens = array_slice(explode(',', $rawBuild), 0, 20);
@@ -288,20 +336,11 @@ if (is_string($rawBuild) && $rawBuild !== '') {
         }
         $prod = $builderProducts[$pid];
         $assigned = false;
-        foreach (BUILDER_STEPS as $step) {
+        foreach ($allSlotDefs as $step) {
             $sKey = $step['key'];
-            if ($sKey === 'extras') {
-                if (in_array($prod['category'], $step['categories'], true)) {
-                    if (!in_array($pid, $initialBuild['extras'], true)) {
-                        $initialBuild['extras'][] = $pid;
-                        $assigned = true;
-                    }
-                }
-            } elseif (($step['category'] ?? '') === $prod['category'] && $initialBuild[$sKey] === null) {
+            if (!empty($step['category']) && $step['category'] === $prod['category'] && array_key_exists($sKey, $initialBuild) && $initialBuild[$sKey] === null) {
                 $initialBuild[$sKey] = $pid;
                 $assigned = true;
-            }
-            if ($assigned) {
                 break;
             }
         }
@@ -313,7 +352,7 @@ if (is_string($rawBuild) && $rawBuild !== '') {
         }
     }
     if ($loadedCount > 0) {
-        $shareNotice = 'Loaded ' . $loadedCount . ' shared component' . ($loadedCount === 1 ? '' : 's') . ' from link.';
+        $shareNotice = 'Loaded ' . $loadedCount . ' shared part' . ($loadedCount === 1 ? '' : 's') . ' from link.';
     }
 }
 
@@ -323,33 +362,17 @@ foreach (BUILDER_PRESETS as $preset) {
     $presetTotal = 0;
     $validParts = [];
     foreach ($preset['parts'] as $sKey => $val) {
-        if ($sKey === 'extras' && is_array($val)) {
-            $validExtras = [];
-            foreach ($val as $exId) {
-                if (isset($builderProducts[$exId])) {
-                    $validExtras[] = $exId;
-                    $presetTotal += $builderProducts[$exId]['price'];
-                }
-            }
-            if ($validExtras !== []) {
-                $validParts['extras'] = $validExtras;
-            }
-        } elseif (is_string($val) && isset($builderProducts[$val])) {
+        if (is_string($val) && isset($builderProducts[$val])) {
             $validParts[$sKey] = $val;
             $presetTotal += $builderProducts[$val]['price'];
-        }
-    }
-    $keyPartsSummary = [];
-    foreach (['cpu', 'gpu', 'ram', 'storage'] as $kpKey) {
-        if (!empty($validParts[$kpKey]) && isset($builderProducts[$validParts[$kpKey]])) {
-            $keyPartsSummary[] = $builderProducts[$validParts[$kpKey]]['name'];
         }
     }
     $presetsPayload[] = [
         'id' => $preset['id'],
         'name' => $preset['name'],
         'subtitle' => $preset['subtitle'],
-        'key_parts' => implode(' · ', $keyPartsSummary),
+        'goals' => $preset['goals'],
+        'budgets' => $preset['budgets'],
         'parts' => $validParts,
         'total' => $presetTotal,
     ];
@@ -357,365 +380,87 @@ foreach (BUILDER_PRESETS as $preset) {
 
 $builderConfig = [
     'whatsapp' => SITE_INFO['whatsapp_digits'],
-    'assemblyFee' => 0,
     'steps' => BUILDER_STEPS,
-    'sortOptions' => SHOP_SORT_OPTIONS,
-    'nicheFilters' => $stepNicheFilters,
+    'autoSteps' => BUILDER_AUTO_STEPS,
+    'goals' => BUILDER_GOALS,
+    'budgets' => BUILDER_BUDGETS,
     'products' => $builderProducts,
     'presets' => $presetsPayload,
     'initialBuild' => $initialBuild,
     'initialColors' => $initialColors,
     'hasShareParam' => is_string($rawBuild) && $rawBuild !== '',
+    'shareNotice' => $shareNotice,
 ];
 
 require __DIR__ . '/includes/header.php';
 ?>
 
 <div class="builder-shell">
-    <!-- Compact Top Bar -->
-    <header class="builder-topbar">
-        <div class="builder-topbar-inner">
-            <div class="builder-title-group">
-                <h1 class="builder-h1">PC Builder</h1>
-                <p class="builder-tagline">Pick compatible parts in Ksh. Free Nairobi assembly.</p>
-                <?php if ($shareNotice !== ''): ?>
-                    <span id="builderShareNotice" class="builder-share-note" role="status"><?= e($shareNotice) ?></span>
-                <?php endif; ?>
-            </div>
+    <div class="builder-container">
+        <!-- Print-only header -->
+        <div class="print-quote-header">
+            <h1>XGAMERtechnologies — Custom PC Build Quote</h1>
+            <p>Nairobi, Kenya · WhatsApp +254 786 178 372 · Free Nairobi assembly</p>
+            <p id="printQuoteDate"></p>
+        </div>
 
-            <div class="builder-presets-wrap">
+        <!-- Slim top bar: step indicator + running total + collapsible build summary -->
+        <header class="wizard-topbar" aria-label="Build progress">
+            <div class="wizard-topbar-row">
+                <div class="wizard-step-meta">
+                    <span id="wizardStepIndicator" class="wizard-step-indicator">Step 1 of 8</span>
+                    <span id="wizardTotalTop" class="wizard-total-pill mono-nums">Total: Ksh 0</span>
+                </div>
                 <button type="button"
-                        id="presetsToggleBtn"
-                        class="builder-btn-outline"
+                        id="wizardSummaryToggle"
+                        class="wizard-summary-toggle"
                         aria-expanded="false"
-                        aria-controls="presetsPopover"
-                        aria-haspopup="true">
-                    Presets (<?= count($presetsPayload) ?>)
-                </button>
-
-                <div id="presetsPopover" class="builder-presets-popover" role="region" aria-label="Quick-start presets" hidden>
-                    <div class="builder-presets-popover-head">
-                        <span>Reference builds</span>
-                        <button type="button" id="presetsCloseBtn" class="builder-link-btn">Close</button>
-                    </div>
-                    <table class="builder-presets-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Build</th>
-                                <th scope="col">Key parts</th>
-                                <th scope="col" class="text-end">Price</th>
-                                <th scope="col" class="text-end">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($presetsPayload as $preset): ?>
-                                <tr data-preset-row="<?= e($preset['id']) ?>">
-                                    <td>
-                                        <span class="builder-preset-name"><?= e($preset['name']) ?></span>
-                                        <span class="builder-preset-sub"><?= e($preset['subtitle']) ?></span>
-                                    </td>
-                                    <td class="builder-preset-parts"><?= e($preset['key_parts']) ?></td>
-                                    <td class="builder-preset-price text-end mono-nums"><?= e(format_ksh($preset['total'])) ?></td>
-                                    <td class="text-end">
-                                        <button type="button"
-                                                class="builder-btn-outline builder-btn-xs"
-                                                data-preset-id="<?= e($preset['id']) ?>">
-                                            Load
-                                        </button>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Slim Single-Line Step Progress Tracker -->
-    <nav class="builder-steps-nav" aria-label="PC Builder steps">
-        <ol id="builderStepTracker" class="builder-step-list">
-            <?php foreach (BUILDER_STEPS as $idx => $step): ?>
-                <li class="builder-step-item">
-                    <button type="button"
-                            class="builder-step-btn<?= $idx === 0 ? ' is-active' : '' ?>"
-                            data-step-key="<?= e($step['key']) ?>"
-                            <?= $idx === 0 ? 'aria-current="step"' : '' ?>>
-                        <span class="builder-step-num mono-nums"><?= $idx + 1 ?>.</span>
-                        <span class="builder-step-label"><?= e($step['label']) ?></span>
-                        <span class="builder-step-mark" aria-hidden="true"></span>
-                    </button>
-                </li>
-            <?php endforeach; ?>
-        </ol>
-    </nav>
-
-    <!-- Print-only Quote Header -->
-    <div class="print-quote-header">
-        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
-            <div>
-                <h2 class="h4 fw-bold mb-1"><?= e(SITE_INFO['name']) ?> — Custom PC Quote</h2>
-                <p class="small mb-0"><?= e(SITE_INFO['address']) ?></p>
-                <p class="small mb-0">Tel / WhatsApp: <?= e(SITE_INFO['phone_primary']) ?> | <?= e(SITE_INFO['hours']) ?></p>
-            </div>
-            <div class="text-end small">
-                <p class="mb-0 fw-semibold">Date: <span id="printQuoteDate"><?= e(date('Y-m-d')) ?></span></p>
-                <p class="mb-0 text-secondary">Prices in Kenyan Shillings (Ksh)</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3-Zone Workbench -->
-    <div class="builder-bench">
-        <!-- Zone 1: Accordion Steps & Dense Part List -->
-        <section class="builder-bench-main" aria-label="Component selection">
-            <div id="builderAccordion" class="builder-accordion">
-                <?php foreach (BUILDER_STEPS as $idx => $step): ?>
-                    <div class="builder-acc-item<?= $idx === 0 ? ' is-open' : '' ?>"
-                         data-acc-step="<?= e($step['key']) ?>">
-                        <button type="button"
-                                class="builder-acc-header"
-                                aria-expanded="<?= $idx === 0 ? 'true' : 'false' ?>"
-                                data-acc-trigger="<?= e($step['key']) ?>">
-                            <span class="builder-acc-num mono-nums"><?= $idx + 1 ?></span>
-                            <span class="builder-acc-name"><?= e($step['label']) ?></span>
-                            <span class="builder-acc-chosen" data-acc-chosen="<?= e($step['key']) ?>">
-                                <?= !empty($step['optional']) ? 'Optional' : 'Not selected' ?>
-                            </span>
-                            <span class="builder-acc-price mono-nums" data-acc-price="<?= e($step['key']) ?>"></span>
-                            <span class="builder-acc-action" data-acc-action="<?= e($step['key']) ?>">
-                                <?= $idx === 0 ? 'Active' : 'Pick' ?>
-                            </span>
-                        </button>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- Active Step Workspace -->
-            <div id="builderActiveWorkspace" class="builder-active-workspace">
-                <div class="builder-step-bar">
-                    <div class="builder-step-bar-text">
-                        <h2 id="builderStepTitle" class="builder-step-h2">Computer Case</h2>
-                        <p id="builderStepDesc" class="builder-step-desc">Pick a case. Everything else has to fit it.</p>
-                    </div>
-                    <div class="builder-step-bar-actions">
-                        <button type="button" id="builderClearStepBtn" class="builder-link-btn" hidden>Clear</button>
-                        <button type="button" id="builderPrevStepBtn" class="builder-btn-outline builder-btn-xs" disabled>Prev</button>
-                        <span id="builderStepCounter" class="builder-step-counter mono-nums">1/9</span>
-                        <button type="button" id="builderNextStepBtn" class="builder-btn-outline builder-btn-xs">Next</button>
-                    </div>
-                </div>
-
-                <!-- Compact 1-Line Filter Bar -->
-                <div id="builderFilterBar" class="builder-filter-bar" aria-label="Filter and sort parts">
-                    <div class="builder-filter-field">
-                        <label for="builderFilterBrand" class="visually-hidden">Brand</label>
-                        <select id="builderFilterBrand" class="builder-select">
-                            <option value="">All brands</option>
-                        </select>
-                    </div>
-                    <div class="builder-filter-field">
-                        <label for="builderFilterMaxPrice" class="visually-hidden">Max price in Ksh</label>
-                        <input type="number" id="builderFilterMaxPrice" class="builder-input mono-nums" min="0" step="500" placeholder="Max Ksh">
-                    </div>
-                    <div class="builder-filter-field">
-                        <label for="builderSortSelect" class="visually-hidden">Sort by</label>
-                        <select id="builderSortSelect" class="builder-select">
-                            <?php foreach (SHOP_SORT_OPTIONS as $sortVal => $sortLabel): ?>
-                                <option value="<?= e($sortVal) ?>"><?= e($sortLabel) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="builder-more-filters-wrap">
-                        <button type="button"
-                                id="moreFiltersBtn"
-                                class="builder-btn-outline builder-btn-xs"
-                                aria-expanded="false"
-                                aria-controls="moreFiltersPopover">
-                            More filters
-                        </button>
-                        <div id="moreFiltersPopover" class="builder-more-popover" hidden>
-                            <div id="builderNicheFiltersWrap" class="builder-niche-wrap"></div>
-                            <div id="builderExtrasCatRow" class="builder-extras-cats" hidden></div>
-                        </div>
-                    </div>
-                    <span id="builderPartResultCount" class="builder-result-count mono-nums"></span>
-                </div>
-
-                <!-- Sticky Table Column Header -->
-                <div id="builderColHeader" class="builder-col-header" aria-hidden="true"></div>
-
-                <!-- Scrollable Part Rows -->
-                <fieldset class="builder-parts-fieldset">
-                    <legend id="builderGridLegend" class="visually-hidden">Available parts for Computer Case</legend>
-                    <div id="builderPartsGrid" class="builder-parts-list" role="listbox" aria-label="Parts list"></div>
-                </fieldset>
-
-                <div id="builderShowMoreWrap" class="builder-show-more-wrap" hidden>
-                    <button type="button" id="builderShowMoreBtn" class="builder-btn-outline builder-btn-xs">Show more parts</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Zone 2: Fixed Part Preview Panel -->
-        <aside id="builderPreviewPanel" class="builder-bench-preview" aria-label="Part preview">
-            <div id="builderPreviewEmpty" class="builder-preview-empty">
-                Hover, focus, or select a part to inspect photos and full specs.
-            </div>
-            <div id="builderPreviewBody" class="builder-preview-body" hidden>
-                <div class="builder-preview-photo">
-                    <img id="builderPreviewImg" src="" alt="" width="400" height="400" decoding="async">
-                    <div id="builderPreviewPlaceholder" class="photo-coming-soon w-100 h-100" hidden>
-                        <span>Photo coming soon</span>
-                    </div>
-                </div>
-                <div class="builder-preview-meta">
-                    <div class="builder-preview-top">
-                        <span id="builderPreviewBrand" class="builder-preview-brand"></span>
-                        <span id="builderPreviewStock" class="builder-preview-stock mono-nums"></span>
-                    </div>
-                    <h3 id="builderPreviewName" class="builder-preview-name"></h3>
-                    <div id="builderPreviewPrice" class="builder-preview-price mono-nums"></div>
-                    <div id="builderPreviewConflict" class="builder-proof-note is-warn" hidden></div>
-                    <div id="builderPreviewSwatches" class="builder-preview-swatches" hidden></div>
-                    <dl id="builderPreviewSpecs" class="builder-preview-specs"></dl>
-                    <div class="builder-preview-actions">
-                        <button type="button" id="builderPreviewSelectBtn" class="builder-btn-primary">Select part</button>
-                        <a id="builderPreviewLink" href="#" target="_blank" rel="noopener noreferrer" class="builder-link-btn">Full specs</a>
-                    </div>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Zone 3: Receipt Summary & Technical Case Diagram -->
-        <div id="builderSummaryBackdrop" class="builder-sheet-backdrop" hidden></div>
-        <aside id="builderSummaryPanel" class="builder-bench-summary" aria-labelledby="build-summary-heading">
-            <div class="builder-summary-head">
-                <div>
-                    <h2 id="build-summary-heading" class="builder-summary-h2">Build sheet</h2>
-                    <span id="builderPartCountLabel" class="builder-summary-count mono-nums">0 parts</span>
-                </div>
-                <button type="button" id="builderSheetCloseBtn" class="builder-btn-outline builder-btn-xs d-lg-none">
-                    Close
+                        aria-controls="wizardSummaryDrawer">
+                    Your build so far (<span id="wizardSummaryCount">0</span>)
                 </button>
             </div>
+            <progress id="wizardProgressBar" class="wizard-progress" max="8" value="1" aria-hidden="true"></progress>
 
-            <div class="builder-summary-scroll">
-                <!-- Technical Line-Drawing Case Spec Diagram -->
-                <div class="builder-visual-wrap" aria-label="Chassis layout diagram">
-                    <svg class="builder-case-svg" viewBox="0 0 320 156" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Technical PC chassis layout">
-                        <!-- Outer chassis frame -->
-                        <rect x="10" y="10" width="300" height="136" rx="2" stroke="#111827" stroke-width="1.5"/>
-                        <!-- Front intake grill lines -->
-                        <line x1="22" y1="16" x2="22" y2="140" stroke="#9ca3af" stroke-width="1"/>
-                        <line x1="26" y1="16" x2="26" y2="140" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3 3"/>
-                        <!-- Motherboard tray -->
-                        <rect x="40" y="20" width="154" height="92" stroke="#9ca3af" stroke-width="1"/>
-                        <!-- PSU shroud -->
-                        <rect x="40" y="118" width="260" height="22" stroke="#4b5563" stroke-width="1"/>
-                        <!-- Drive cage -->
-                        <rect x="204" y="20" width="96" height="92" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
-
-                        <!-- Callout slots -->
-                        <g data-vslot="cpu" class="builder-svg-slot">
-                            <rect x="64" y="30" width="44" height="32" rx="1" stroke="#6b7280" stroke-width="1"/>
-                            <text x="86" y="49" text-anchor="middle" class="builder-svg-lbl">CPU</text>
-                        </g>
-                        <g data-vslot="ram" class="builder-svg-slot">
-                            <rect x="116" y="30" width="28" height="32" rx="1" stroke="#6b7280" stroke-width="1"/>
-                            <text x="130" y="49" text-anchor="middle" class="builder-svg-lbl">RAM</text>
-                        </g>
-                        <g data-vslot="gpu" class="builder-svg-slot">
-                            <rect x="56" y="72" width="116" height="28" rx="1" stroke="#6b7280" stroke-width="1"/>
-                            <text x="114" y="89" text-anchor="middle" class="builder-svg-lbl">GPU</text>
-                        </g>
-                        <g data-vslot="storage" class="builder-svg-slot">
-                            <rect x="216" y="32" width="72" height="28" rx="1" stroke="#6b7280" stroke-width="1"/>
-                            <text x="252" y="49" text-anchor="middle" class="builder-svg-lbl">M.2 SSD</text>
-                        </g>
-                        <g data-vslot="psu" class="builder-svg-slot">
-                            <rect x="52" y="122" width="84" height="14" rx="1" stroke="#6b7280" stroke-width="1"/>
-                            <text x="94" y="132" text-anchor="middle" class="builder-svg-lbl">PSU</text>
-                        </g>
-                    </svg>
-                    <div class="builder-visual-meta mono-nums">
-                        <span id="builderVisualCaseName" class="text-truncate">No case selected</span>
-                        <span id="builderPowerSummary" aria-live="polite">0 W</span>
-                    </div>
-                </div>
-
-                <!-- Proofreading Compatibility Notes -->
-                <div id="builderSummaryCompat" class="builder-proof-box" aria-live="polite"></div>
-                <div id="builderCompatBanner" class="builder-proof-list" role="status" aria-live="polite" hidden></div>
-
-                <!-- Receipt-style Itemised List -->
-                <ul id="buildSummaryList" class="builder-receipt-list"></ul>
+            <div id="wizardSummaryDrawer" class="wizard-summary-drawer" hidden>
+                <ul id="wizardSummaryList" class="wizard-summary-list"></ul>
             </div>
+        </header>
 
-            <!-- Sticky Receipt Totals & Actions -->
-            <div class="builder-receipt-footer">
-                <div class="builder-receipt-totals" aria-live="polite">
-                    <div class="builder-receipt-line">
-                        <span>Subtotal</span>
-                        <span id="buildSubtotalAmount" class="mono-nums">Ksh 0</span>
-                    </div>
-                    <div class="builder-receipt-line">
-                        <span>Assembly &amp; testing</span>
-                        <span id="buildAssemblyFee" class="mono-nums">Ksh 0</span>
-                    </div>
-                    <div class="builder-receipt-total">
-                        <span>Total</span>
-                        <span id="buildTotalAmount" class="mono-nums">Ksh 0</span>
-                    </div>
-                </div>
-
-                <div class="builder-receipt-actions">
-                    <a id="sendBuildWhatsApp"
-                       href="<?= e(whatsapp_url(SITE_INFO['whatsapp_digits'], 'Hello XGAMERtechnologies, I would like a quote for a custom PC build.')) ?>"
-                       class="builder-btn-primary w-100"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Send on WhatsApp
-                    </a>
-                    <div class="builder-receipt-subactions">
-                        <button type="button" id="shareBuildBtn" class="builder-btn-outline builder-btn-xs">Save &amp; Share</button>
-                        <button type="button" id="printBuildBtn" class="builder-btn-outline builder-btn-xs">Print</button>
-                        <button type="button" id="resetBuildBtn" class="builder-btn-outline builder-btn-xs">Reset</button>
-                    </div>
-                    <div id="resetConfirmBar" class="builder-reset-confirm" hidden>
-                        <span>Clear all parts?</span>
-                        <div>
-                            <button type="button" id="resetConfirmYesBtn" class="builder-btn-danger builder-btn-xs">Clear</button>
-                            <button type="button" id="resetConfirmNoBtn" class="builder-btn-outline builder-btn-xs">Cancel</button>
-                        </div>
-                    </div>
-                </div>
+        <?php if ($shareNotice !== ''): ?>
+            <div id="wizardShareBanner" class="wizard-notice-banner" role="status">
+                <?= e($shareNotice) ?>
             </div>
-        </aside>
+        <?php endif; ?>
+
+        <div id="wizardCompatBanner" class="wizard-notice-banner" role="status" hidden></div>
+
+        <!-- Main single-column wizard stage -->
+        <main id="builderWizardStage" class="wizard-stage" aria-live="polite">
+            <noscript>
+                <div class="wizard-card">
+                    <h1>PC Builder requires JavaScript</h1>
+                    <p>Please enable JavaScript to use the step-by-step PC builder, or message us directly on WhatsApp at +254 786 178 372.</p>
+                </div>
+            </noscript>
+        </main>
+
+        <!-- Bottom wizard navigation (shown on steps 2-7) -->
+        <nav id="wizardFooterNav" class="wizard-footer-nav" aria-label="Step navigation" hidden>
+            <button type="button" id="wizardBackBtn" class="builder-btn-outline wizard-nav-btn">
+                Back
+            </button>
+            <button type="button" id="wizardSkipBtn" class="wizard-skip-link">
+                Skip, use our recommendation
+            </button>
+            <button type="button" id="wizardNextBtn" class="builder-btn-primary wizard-nav-btn">
+                Next
+            </button>
+        </nav>
+
+        <div id="builderLiveAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     </div>
 </div>
 
-<!-- Mobile Sticky Bottom Bar -->
-<div id="builderMobileBar" class="builder-mobile-bar d-lg-none" aria-label="Build total summary">
-    <div class="builder-mobile-bar-inner">
-        <div class="min-w-0">
-            <div class="builder-mobile-meta mono-nums text-truncate" id="builderMobileMeta">0 parts · 0 W</div>
-            <div class="builder-mobile-total mono-nums" id="builderMobileTotal">Ksh 0</div>
-        </div>
-        <button type="button"
-                id="builderMobileOpenBtn"
-                class="builder-btn-primary"
-                aria-controls="builderSummaryPanel"
-                aria-expanded="false">
-            Your build
-        </button>
-    </div>
-</div>
-
-<!-- Live Announcer for Screen Readers -->
-<div id="builderLiveAnnouncer" class="visually-hidden" aria-live="polite"></div>
-
-<!-- Validated Catalog & Configuration JSON (non-executable data block) -->
-<script id="pcBuilderConfig" type="application/json"><?= json_encode($builderConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR) ?></script>
+<script id="pcBuilderConfig" type="application/json"><?= json_encode($builderConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
