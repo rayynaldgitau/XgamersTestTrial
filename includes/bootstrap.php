@@ -41,6 +41,54 @@ function e(string $value): string
 }
 
 /**
+ * Strip control characters and collapse whitespace to a single line.
+ */
+function clean_single_line(string $value): string
+{
+    $stripped = preg_replace('/[\r\n\0\t]+/', ' ', $value) ?? '';
+    return trim($stripped);
+}
+
+/**
+ * File-backed sliding-window rate limiter.
+ */
+function check_rate_limit(string $rateFile, string $clientKey, int $maxAttempts = 3, int $windowSeconds = 600): bool
+{
+    $now = time();
+    $data = [];
+
+    if (is_file($rateFile)) {
+        $raw = file_get_contents($rateFile);
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $data = $decoded;
+            }
+        }
+    }
+
+    $timestamps = $data[$clientKey] ?? [];
+    if (!is_array($timestamps)) {
+        $timestamps = [];
+    }
+
+    $timestamps = array_values(array_filter(
+        $timestamps,
+        static fn($ts): bool => is_int($ts) && ($now - $ts) < $windowSeconds
+    ));
+
+    if (count($timestamps) >= $maxAttempts) {
+        return false;
+    }
+
+    $timestamps[] = $now;
+    $data[$clientKey] = $timestamps;
+
+    file_put_contents($rateFile, json_encode($data, JSON_THROW_ON_ERROR), LOCK_EX);
+    return true;
+}
+
+/**
  * Generate or return the current session CSRF token.
  */
 function csrf_token(): string
@@ -89,7 +137,7 @@ function render_image(
     bool $eager = false,
     string $sizes = '(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw'
 ): string {
-    $safeSlug = preg_replace('/[^a-z0-9\-]/', '', $slug) ?? 'cat-custom-pc';
+    $safeSlug = preg_replace('/[^a-z0-9\-]/', '', $slug) ?? 'cat-gaming-pc';
     $src400 = 'assets/images/' . $safeSlug . '-400.webp';
     $src800 = 'assets/images/' . $safeSlug . '-800.webp';
     $loadingAttr = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
@@ -109,13 +157,13 @@ function render_image(
 /**
  * Build a clean Shop URL preserving only non-empty whitelisted query parameters.
  *
- * @param array<string, int|string> $params Query parameters for shop.php.
+ * @param array<string, mixed> $params Query parameters for shop.php.
  */
 function build_shop_url(array $params = []): string
 {
     $clean = [];
     foreach ($params as $key => $value) {
-        if ($value === '' || $value === null) {
+        if ($value === '' || $value === null || $value === []) {
             continue;
         }
         if ($key === 'category' && $value === 'all') {
@@ -127,6 +175,19 @@ function build_shop_url(array $params = []): string
         if ($key === 'page' && (int) $value <= 1) {
             continue;
         }
+        if ($key === 'rating' && (int) $value <= 0) {
+            continue;
+        }
+        if (is_array($value)) {
+            $filtered = array_values(array_filter(
+                $value,
+                static fn($v): bool => is_string($v) && $v !== ''
+            ));
+            if ($filtered !== []) {
+                $clean[$key] = $filtered;
+            }
+            continue;
+        }
         $clean[$key] = (string) $value;
     }
 
@@ -135,4 +196,69 @@ function build_shop_url(array $params = []): string
     }
 
     return 'shop.php?' . http_build_query($clean);
+}
+
+/**
+ * Look up a product by its validated ID.
+ */
+function find_product_by_id(string $id): ?array
+{
+    if (!defined('PRODUCTS') || !preg_match('/^[a-z0-9\-]{3,64}$/', $id)) {
+        return null;
+    }
+    foreach (PRODUCTS as $product) {
+        if ($product['id'] === $id) {
+            return $product;
+        }
+    }
+    return null;
+}
+
+/**
+ * Load stored user reviews for a product merged with its seed reviews.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function get_product_reviews(array $product): array
+{
+    $reviews = $product['seed_reviews'] ?? [];
+    $reviewsFile = __DIR__ . '/../storage/reviews.json';
+
+    if (is_file($reviewsFile)) {
+        $raw = file_get_contents($reviewsFile);
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded) && !empty($decoded[$product['id']]) && is_array($decoded[$product['id']])) {
+                $reviews = array_merge($decoded[$product['id']], $reviews);
+            }
+        }
+    }
+
+    return $reviews;
+}
+
+/**
+ * Persist a validated review to storage/reviews.json.
+ */
+function save_product_review(string $productId, array $review): void
+{
+    $reviewsFile = __DIR__ . '/../storage/reviews.json';
+    $all = [];
+
+    if (is_file($reviewsFile)) {
+        $raw = file_get_contents($reviewsFile);
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $all = $decoded;
+            }
+        }
+    }
+
+    if (!isset($all[$productId]) || !is_array($all[$productId])) {
+        $all[$productId] = [];
+    }
+
+    array_unshift($all[$productId], $review);
+    file_put_contents($reviewsFile, json_encode($all, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), LOCK_EX);
 }

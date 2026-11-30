@@ -16,49 +16,6 @@ const ALLOWED_SUBJECTS = [
     'Order Support',
 ];
 
-function clean_single_line(string $value): string
-{
-    $stripped = preg_replace('/[\r\n\0\t]+/', ' ', $value) ?? '';
-    return trim($stripped);
-}
-
-function check_rate_limit(string $rateFile, string $clientKey, int $maxAttempts = 3, int $windowSeconds = 600): bool
-{
-    $now = time();
-    $data = [];
-
-    if (is_file($rateFile)) {
-        $raw = file_get_contents($rateFile);
-        if (is_string($raw) && $raw !== '') {
-            $decoded = json_decode($raw, true);
-            if (is_array($decoded)) {
-                $data = $decoded;
-            }
-        }
-    }
-
-    $timestamps = $data[$clientKey] ?? [];
-    if (!is_array($timestamps)) {
-        $timestamps = [];
-    }
-
-    // Keep only timestamps within the active window
-    $timestamps = array_values(array_filter(
-        $timestamps,
-        static fn($ts): bool => is_int($ts) && ($now - $ts) < $windowSeconds
-    ));
-
-    if (count($timestamps) >= $maxAttempts) {
-        return false;
-    }
-
-    $timestamps[] = $now;
-    $data[$clientKey] = $timestamps;
-
-    file_put_contents($rateFile, json_encode($data, JSON_THROW_ON_ERROR), LOCK_EX);
-    return true;
-}
-
 $formValues = [
     'name' => '',
     'email' => '',

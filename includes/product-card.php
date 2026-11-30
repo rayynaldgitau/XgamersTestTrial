@@ -3,24 +3,28 @@ declare(strict_types=1);
 
 /**
  * Reusable product card partial.
- * Expects $product (array) and optional $isAboveFold (bool).
+ * Expects $product (array), optional $isAboveFold (bool), optional $cardWrapperClass (string).
  */
 $isAboveFold = $isAboveFold ?? false;
-$isOutOfStock = ($product['stock'] ?? '') === 'Out of Stock';
+$cardWrapperClass = $cardWrapperClass ?? 'col';
+$availability = $product['availability'] ?? 'in-stock';
+$isOutOfStock = ($availability === 'out-of-stock');
+$isPreOrder = ($availability === 'pre-order');
 $isLowStock = ($product['stock'] ?? '') === 'Low Stock';
 $stockBadgeClass = $isOutOfStock
     ? 'badge-stock-out'
-    : ($isLowStock ? 'badge-condition-refurb' : 'badge-condition-new');
+    : (($isLowStock || $isPreOrder) ? 'badge-condition-refurb' : 'badge-condition-new');
 
+$productUrl = 'product.php?id=' . rawurlencode($product['id']);
 $waMessage = sprintf(
     'Hello XGAMERtechnologies, I would like to order: %s (%s).',
     $product['name'],
     format_ksh($product['price'])
 );
 ?>
-<div class="col">
+<div class="<?= e($cardWrapperClass) ?>">
     <article class="surface-card product-card h-100 d-flex flex-column">
-        <div class="product-thumb-wrap">
+        <a href="<?= e($productUrl) ?>" class="product-thumb-wrap d-block">
             <?= render_image(
                 $product['image'],
                 $product['alt'],
@@ -28,19 +32,32 @@ $waMessage = sprintf(
                 $isAboveFold,
                 '(max-width: 575px) 50vw, (max-width: 991px) 33vw, 25vw'
             ) ?>
-        </div>
+        </a>
         <div class="p-3 d-flex flex-column flex-grow-1">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+            <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
                 <span class="badge rounded-pill <?= e($stockBadgeClass) ?>">
                     <?= e($product['stock']) ?>
                 </span>
-                <?php if (($product['condition'] ?? 'Brand New') !== 'Brand New'): ?>
+                <?php if (!empty($product['is_new'])): ?>
+                    <span class="badge rounded-pill badge-tag-new">New</span>
+                <?php endif; ?>
+                <?php if (!empty($product['is_bestseller'])): ?>
+                    <span class="badge rounded-pill badge-tag-best">Best Seller</span>
+                <?php endif; ?>
+                <?php if (($product['condition_slug'] ?? 'new') !== 'new'): ?>
                     <span class="badge rounded-pill badge-condition-refurb">
                         <?= e($product['condition']) ?>
                     </span>
                 <?php endif; ?>
             </div>
-            <h3 class="h6 fw-bold mb-1 product-card-title"><?= e($product['name']) ?></h3>
+            <p class="small text-secondary mb-1"><?= e($product['brand'] ?? '') ?></p>
+            <h3 class="h6 fw-bold mb-1 product-card-title">
+                <a href="<?= e($productUrl) ?>" class="product-card-link"><?= e($product['name']) ?></a>
+            </h3>
+            <p class="small text-secondary mb-2" aria-label="Rated <?= e((string) ($product['rating'] ?? 4.5)) ?> out of 5">
+                &#9733; <?= e(number_format((float) ($product['rating'] ?? 4.5), 1)) ?>
+                <span class="text-secondary">(<?= (int) ($product['review_count'] ?? 0) ?>)</span>
+            </p>
             <p class="text-secondary small mb-2 flex-grow-1 product-card-summary"><?= e($product['summary']) ?></p>
             <div class="mb-2">
                 <p class="h6 fw-bold mb-0 text-dark"><?= e(format_ksh($product['price'])) ?></p>

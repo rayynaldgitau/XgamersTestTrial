@@ -24,7 +24,7 @@ $headerCategory = $selectedCategory ?? '';
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <header id="siteHeader" class="site-header border-bottom bg-white sticky-top">
+    <header id="siteHeader" class="site-header sticky-top">
         <div class="container py-2">
             <div class="header-shell">
                 <a class="header-brand navbar-brand fw-bold d-flex align-items-center gap-2" href="index.php">
@@ -77,9 +77,6 @@ $headerCategory = $selectedCategory ?? '';
                                     </li>
                                 <?php endif; ?>
                             <?php endforeach; ?>
-                            <li class="nav-item d-lg-none pt-1">
-                                <a href="contact.php" class="btn btn-outline-primary btn-sm btn-touch w-100">Login</a>
-                            </li>
                         </ul>
                     </div>
                 </nav>
@@ -121,10 +118,6 @@ $headerCategory = $selectedCategory ?? '';
                         <span class="visually-hidden">Open shopping cart, items:</span>
                         <span id="cartCountBadge" class="badge rounded-pill bg-primary text-white" aria-live="polite">0</span>
                     </button>
-
-                    <a href="contact.php" class="btn btn-outline-primary btn-sm btn-touch d-none d-lg-inline-flex text-nowrap px-3">
-                        Login
-                    </a>
 
                     <button class="navbar-toggler d-lg-none"
                             type="button"

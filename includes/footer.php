@@ -37,7 +37,7 @@
     </aside>
     <div id="cartLiveRegion" class="visually-hidden" aria-live="polite"></div>
 
-    <footer class="site-footer border-top bg-light">
+    <footer class="site-footer">
         <div class="container py-5">
             <div class="row g-4">
                 <div class="col-lg-5">

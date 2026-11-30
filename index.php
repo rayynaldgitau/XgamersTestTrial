@@ -15,6 +15,15 @@ foreach (PRODUCTS as $product) {
     $categoryCounts[$cat] = ($categoryCounts[$cat] ?? 0) + 1;
 }
 
+// New Arrivals & Best Sellers sorted from PRODUCTS
+$newArrivals = array_values(array_filter(PRODUCTS, static fn(array $p): bool => !empty($p['is_new'])));
+usort($newArrivals, static fn(array $a, array $b): int => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
+$newArrivals = array_slice($newArrivals, 0, 8);
+
+$bestSellers = array_values(array_filter(PRODUCTS, static fn(array $p): bool => !empty($p['is_bestseller'])));
+usort($bestSellers, static fn(array $a, array $b): int => ($b['sales_count'] ?? 0) <=> ($a['sales_count'] ?? 0));
+$bestSellers = array_slice($bestSellers, 0, 8);
+
 $totalSlides = count(PROMO_POSTERS);
 
 require __DIR__ . '/includes/header.php';
@@ -22,7 +31,7 @@ require __DIR__ . '/includes/header.php';
 
 <h1 class="visually-hidden">XGAMERtechnologies Store Promotions and Categories</h1>
 
-<section class="py-3 py-md-4" aria-label="Featured promotions">
+<section class="section-band-a py-3 py-md-4" aria-label="Featured promotions">
     <div class="container">
         <div id="promoCarousel"
              class="promo-carousel position-relative rounded-4 overflow-hidden"
@@ -92,20 +101,20 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="py-3 py-md-4 border-top bg-light" aria-labelledby="categories-heading">
+<section class="section-band-b py-4 py-md-5" aria-labelledby="categories-heading">
     <div class="container">
         <div class="d-flex justify-content-between align-items-baseline gap-2 mb-3">
             <h2 id="categories-heading" class="h4 fw-bold mb-0">Shop by Category</h2>
             <a href="shop.php" class="btn btn-outline-primary btn-sm btn-touch">All products</a>
         </div>
 
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
-            <?php foreach (PRODUCT_CATEGORIES as $catSlug => $catLabel): ?>
+        <div class="category-visual-grid">
+            <?php foreach (CATEGORY_META as $catSlug => $catMeta): ?>
                 <?php
-                if ($catSlug === 'all') {
+                if (empty($catMeta['home_showcase']) || !isset(PRODUCT_CATEGORIES[$catSlug])) {
                     continue;
                 }
-                $catMeta = CATEGORY_META[$catSlug] ?? ['icon' => 'disc', 'blurb' => ''];
+                $catLabel = PRODUCT_CATEGORIES[$catSlug];
                 $catCount = $categoryCounts[$catSlug] ?? 0;
                 require __DIR__ . '/includes/category-card.php';
                 ?>
@@ -114,7 +123,53 @@ require __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<section class="trust-strip border-top bg-white py-3" aria-label="Store location, phone, and delivery">
+<section class="section-band-c py-4 py-md-5" aria-labelledby="new-arrivals-heading">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="new-arrivals-heading" class="h4 fw-bold mb-0">New Arrivals</h2>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm btn-touch px-2 js-rail-prev" data-rail="newArrivalsRail" aria-label="Scroll New Arrivals left">&larr;</button>
+                <button type="button" class="btn btn-outline-primary btn-sm btn-touch px-2 js-rail-next" data-rail="newArrivalsRail" aria-label="Scroll New Arrivals right">&rarr;</button>
+                <a href="<?= e(build_shop_url(['sort' => 'newest'])) ?>" class="btn btn-outline-primary btn-sm btn-touch">View all</a>
+            </div>
+        </div>
+
+        <div id="newArrivalsRail" class="product-rail" tabindex="0" aria-label="New arrivals products">
+            <?php foreach ($newArrivals as $railIdx => $product): ?>
+                <?php
+                $isAboveFold = ($railIdx < 4);
+                $cardWrapperClass = 'product-rail-item';
+                require __DIR__ . '/includes/product-card.php';
+                ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="section-band-a py-4 py-md-5" aria-labelledby="best-sellers-heading">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="best-sellers-heading" class="h4 fw-bold mb-0">Best Sellers</h2>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm btn-touch px-2 js-rail-prev" data-rail="bestSellersRail" aria-label="Scroll Best Sellers left">&larr;</button>
+                <button type="button" class="btn btn-outline-primary btn-sm btn-touch px-2 js-rail-next" data-rail="bestSellersRail" aria-label="Scroll Best Sellers right">&rarr;</button>
+                <a href="<?= e(build_shop_url(['sort' => 'bestselling'])) ?>" class="btn btn-outline-primary btn-sm btn-touch">View all</a>
+            </div>
+        </div>
+
+        <div id="bestSellersRail" class="product-rail" tabindex="0" aria-label="Best sellers products">
+            <?php foreach ($bestSellers as $railIdx => $product): ?>
+                <?php
+                $isAboveFold = ($railIdx < 4);
+                $cardWrapperClass = 'product-rail-item';
+                require __DIR__ . '/includes/product-card.php';
+                ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="section-band-b trust-strip py-4" aria-label="Store location, phone, and delivery">
     <div class="container">
         <div class="row g-3 text-center text-md-start small">
             <div class="col-md-4">

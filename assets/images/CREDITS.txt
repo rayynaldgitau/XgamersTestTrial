@@ -1,0 +1,5 @@
+Image Credits & Asset Notes
+===========================
+All raster WebP images in `assets/images/` (`cat-*.webp`, `var-*.webp`, `about-showroom-*.webp`)
+and inline SVG illustrations in `includes/poster-slide.php` were generated locally for
+XGAMERtechnologies with zero external hotlinks.

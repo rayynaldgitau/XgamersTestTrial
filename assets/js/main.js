@@ -379,24 +379,26 @@
         cartOpenBtn.focus();
     }
 
-    document.querySelectorAll('.js-add-to-cart').forEach((btn) => {
-        btn.addEventListener('click', function () {
-            const product = {
-                id: btn.dataset.productId || '',
-                name: btn.dataset.productName || 'Product',
-                price: Number(btn.dataset.productPrice || '0'),
-            };
-            if (!product.id) {
-                return;
-            }
-            addToCart(product);
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest('.js-add-to-cart');
+        if (!btn || btn.disabled) {
+            return;
+        }
+        const product = {
+            id: btn.dataset.productId || '',
+            name: btn.dataset.productName || 'Product',
+            price: Number(btn.dataset.productPrice || '0'),
+        };
+        if (!product.id) {
+            return;
+        }
+        addToCart(product);
 
-            const originalText = btn.textContent;
-            btn.textContent = 'Added';
-            window.setTimeout(() => {
-                btn.textContent = originalText;
-            }, 900);
-        });
+        const originalText = btn.textContent;
+        btn.textContent = 'Added';
+        window.setTimeout(() => {
+            btn.textContent = originalText;
+        }, 900);
     });
 
     if (cartOpenBtn) {
@@ -423,4 +425,247 @@
     });
 
     renderCart();
+
+    // Home horizontal product rail scroll buttons
+    document.querySelectorAll('.js-rail-prev, .js-rail-next').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const rail = document.getElementById(btn.dataset.rail || '');
+            if (!rail) {
+                return;
+            }
+            const dir = btn.classList.contains('js-rail-next') ? 1 : -1;
+            const step = Math.max(260, Math.round(rail.clientWidth * 0.75));
+            rail.scrollBy({ left: dir * step, behavior: 'smooth' });
+        });
+    });
+
+    // Shop off-canvas filter drawer & instant progressive-enhanced filtering
+    const filterSidebar = document.getElementById('shopFilterSidebar');
+    const filterOpenBtn = document.getElementById('shopFilterOpenBtn');
+    const filterCloseBtn = document.getElementById('shopFilterCloseBtn');
+    const filterBackdrop = document.getElementById('shopFilterBackdrop');
+
+    const closeFilterDrawer = () => {
+        if (!filterSidebar) {
+            return;
+        }
+        filterSidebar.classList.remove('is-open');
+        if (filterBackdrop) {
+            filterBackdrop.hidden = true;
+        }
+        if (filterOpenBtn) {
+            filterOpenBtn.setAttribute('aria-expanded', 'false');
+            filterOpenBtn.focus();
+        }
+    };
+
+    if (filterOpenBtn && filterSidebar) {
+        filterOpenBtn.addEventListener('click', () => {
+            filterSidebar.classList.add('is-open');
+            if (filterBackdrop) {
+                filterBackdrop.hidden = false;
+            }
+            filterOpenBtn.setAttribute('aria-expanded', 'true');
+            if (filterCloseBtn) {
+                filterCloseBtn.focus();
+            }
+        });
+    }
+    if (filterCloseBtn) {
+        filterCloseBtn.addEventListener('click', closeFilterDrawer);
+    }
+    if (filterBackdrop) {
+        filterBackdrop.addEventListener('click', closeFilterDrawer);
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && filterSidebar && filterSidebar.classList.contains('is-open')) {
+            closeFilterDrawer();
+        }
+    });
+
+    // Price slider sync
+    const priceSlider = document.getElementById('filterPriceSlider');
+    const maxPriceInput = document.getElementById('filterMaxPrice');
+    const priceSliderValue = document.getElementById('filterPriceSliderValue');
+    if (priceSlider && maxPriceInput && priceSliderValue) {
+        priceSlider.addEventListener('input', () => {
+            const val = Number(priceSlider.value);
+            maxPriceInput.value = String(val);
+            priceSliderValue.textContent = 'Ksh ' + val.toLocaleString('en-KE');
+        });
+    }
+
+    // Instant Shop GET form & link updates without full page reload
+    const shopFilterForm = document.getElementById('shopFilterForm');
+    const shopSortForm = document.getElementById('shopSortForm');
+    const shopSortSelect = document.getElementById('shopSortSelect');
+    const shopResultsPane = document.getElementById('shopResultsPane');
+    const shopResultsCount = document.getElementById('shopResultsCount');
+
+    const fetchAndSwapShop = async (targetUrl, pushState) => {
+        if (!shopResultsPane) {
+            window.location.href = targetUrl;
+            return;
+        }
+        try {
+            const response = await fetch(targetUrl, { headers: { 'X-Requested-With': 'fetch' } });
+            if (!response.ok) {
+                window.location.href = targetUrl;
+                return;
+            }
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const nextPane = doc.getElementById('shopResultsPane');
+            const nextCount = doc.getElementById('shopResultsCount');
+            const nextSortForm = doc.getElementById('shopSortForm');
+            const nextFilterForm = doc.getElementById('shopFilterForm');
+
+            if (nextPane) {
+                shopResultsPane.innerHTML = nextPane.innerHTML;
+            }
+            if (shopResultsCount && nextCount) {
+                shopResultsCount.textContent = nextCount.textContent;
+            }
+            if (shopSortForm && nextSortForm) {
+                shopSortForm.innerHTML = nextSortForm.innerHTML;
+                const rewiredSort = document.getElementById('shopSortSelect');
+                if (rewiredSort) {
+                    rewiredSort.addEventListener('change', () => {
+                        const params = new URLSearchParams(new FormData(shopSortForm));
+                        fetchAndSwapShop('shop.php?' + params.toString(), true);
+                    });
+                }
+            }
+            if (shopFilterForm && nextFilterForm) {
+                shopFilterForm.innerHTML = nextFilterForm.innerHTML;
+            }
+            if (pushState) {
+                window.history.pushState({ shopUrl: targetUrl }, '', targetUrl);
+            }
+        } catch (err) {
+            window.location.href = targetUrl;
+        }
+    };
+
+    const submitShopFilterForm = () => {
+        if (!shopFilterForm) {
+            return;
+        }
+        const formData = new FormData(shopFilterForm);
+        const params = new URLSearchParams();
+        for (const [key, value] of formData.entries()) {
+            if (String(value).trim() !== '') {
+                params.append(key, String(value));
+            }
+        }
+        const url = params.toString() ? 'shop.php?' + params.toString() : 'shop.php';
+        fetchAndSwapShop(url, true);
+    };
+
+    if (shopFilterForm && shopResultsPane) {
+        shopFilterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submitShopFilterForm();
+        });
+        shopFilterForm.addEventListener('change', (event) => {
+            if (event.target.matches('input[type="checkbox"], input[type="radio"], input[type="range"], input[type="number"]')) {
+                submitShopFilterForm();
+            }
+        });
+    }
+
+    if (shopSortSelect && shopSortForm && shopResultsPane) {
+        shopSortSelect.addEventListener('change', () => {
+            const params = new URLSearchParams(new FormData(shopSortForm));
+            fetchAndSwapShop('shop.php?' + params.toString(), true);
+        });
+    }
+
+    if (shopResultsPane) {
+        shopResultsPane.addEventListener('click', (event) => {
+            const link = event.target.closest('a.js-filter-chip, .pagination a.page-link');
+            if (!link || !link.getAttribute('href')) {
+                return;
+            }
+            event.preventDefault();
+            fetchAndSwapShop(link.getAttribute('href'), true);
+        });
+
+        window.addEventListener('popstate', () => {
+            fetchAndSwapShop(window.location.href, false);
+        });
+    }
+
+    // Product Detail Page: Gallery thumbnails & Colour variant swatches
+    const pdpMainImage = document.getElementById('pdpMainImage');
+    if (pdpMainImage) {
+        const setMainImage = (slug, altText) => {
+            pdpMainImage.src = 'assets/images/' + slug + '-800.webp';
+            pdpMainImage.srcset = 'assets/images/' + slug + '-400.webp 400w, assets/images/' + slug + '-800.webp 800w';
+            if (altText) {
+                pdpMainImage.alt = altText;
+            }
+        };
+
+        const thumbButtons = Array.from(document.querySelectorAll('.js-pdp-thumb'));
+        thumbButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                thumbButtons.forEach((b) => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+                setMainImage(btn.dataset.slug || '', btn.dataset.alt || '');
+            });
+        });
+
+        const swatchButtons = Array.from(document.querySelectorAll('.js-pdp-swatch'));
+        const colorNameEl = document.getElementById('pdpSelectedColorName');
+        const priceEl = document.getElementById('pdpPriceDisplay');
+        const memberPriceEl = document.getElementById('pdpMemberPriceDisplay');
+        const stockBadgeEl = document.getElementById('pdpStockBadge');
+        const addToCartBtn = document.getElementById('pdpAddToCartBtn');
+        const waBtn = document.getElementById('pdpWhatsAppBtn');
+
+        swatchButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                swatchButtons.forEach((b) => {
+                    b.classList.remove('is-active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('is-active');
+                btn.setAttribute('aria-pressed', 'true');
+
+                const label = btn.dataset.colorLabel || '';
+                const varPrice = Number(btn.dataset.variantPrice || '0');
+                const varMember = Number(btn.dataset.variantMemberPrice || '0');
+                const varStock = btn.dataset.variantStock || 'In Stock';
+                const varImage = btn.dataset.variantImage || '';
+
+                if (colorNameEl) {
+                    colorNameEl.textContent = label;
+                }
+                if (varImage) {
+                    setMainImage(varImage, (addToCartBtn ? addToCartBtn.dataset.productName : 'Product') + ' in ' + label);
+                }
+                if (priceEl && varPrice > 0) {
+                    priceEl.textContent = 'Ksh ' + varPrice.toLocaleString('en-KE');
+                }
+                if (memberPriceEl && varMember > 0) {
+                    memberPriceEl.textContent = 'Ksh ' + varMember.toLocaleString('en-KE');
+                }
+                if (stockBadgeEl) {
+                    stockBadgeEl.textContent = varStock;
+                }
+                if (addToCartBtn) {
+                    const baseName = (addToCartBtn.dataset.productName || '').replace(/\s*\([^)]*\)$/, '');
+                    const variantName = baseName + ' (' + label + ')';
+                    addToCartBtn.dataset.productPrice = String(varPrice);
+                    addToCartBtn.dataset.productName = variantName;
+                    if (waBtn) {
+                        const phone = (document.getElementById('cartDrawer')?.dataset.whatsapp) || '254786178372';
+                        const msg = 'Hello XGAMERtechnologies, I would like to order: ' + variantName + ' (Ksh ' + varPrice.toLocaleString('en-KE') + ').';
+                        waBtn.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+                    }
+                }
+            });
+        });
+    }
 })();
