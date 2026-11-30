@@ -16,6 +16,7 @@ const NAV_ITEMS = [
     ['href' => 'index.php', 'label' => 'Home', 'key' => 'home'],
     ['href' => 'shop.php', 'label' => 'Shop', 'key' => 'shop'],
     ['href' => 'pc-builder.php', 'label' => 'PC Builder', 'key' => 'pc-builder'],
+    ['href' => 'services.php', 'label' => 'Services', 'key' => 'services'],
     ['href' => 'about.php', 'label' => 'About', 'key' => 'about'],
     ['href' => 'contact.php', 'label' => 'Contact', 'key' => 'contact'],
 ];

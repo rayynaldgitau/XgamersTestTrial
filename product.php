@@ -289,6 +289,7 @@ require __DIR__ . '/includes/header.php';
                                 data-product-name="<?= e($product['name']) ?>"
                                 data-product-price="<?= e((string) $product['price']) ?>"
                                 data-product-image="<?= e($product['image']) ?>"
+                                data-product-color="<?= e($defaultColor !== '' ? (COLOR_PALETTE[$defaultColor]['label'] ?? ucfirst($defaultColor)) : '') ?>"
                                 <?= $isOutOfStock ? 'disabled aria-disabled="true"' : '' ?>>
                             <?= $isOutOfStock ? 'Out of stock' : 'Add to cart' ?>
                         </button>

@@ -263,13 +263,7 @@
 
         cartCheckoutLink.removeAttribute('aria-disabled');
         cartCheckoutLink.classList.remove('disabled');
-
-        const whatsappDigits = (cartDrawer && cartDrawer.dataset.whatsapp) || '254786178372';
-        const lines = items.map(
-            (item) => `- ${item.name} x${item.qty} (${formatKsh(item.price * item.qty)})`
-        );
-        const message = `Hello XGAMERtechnologies, I would like to order:\n${lines.join('\n')}\nTotal: ${formatKsh(subtotal)}`;
-        cartCheckoutLink.href = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(message)}`;
+        cartCheckoutLink.href = 'checkout.php';
 
         items.forEach((item) => {
             const row = document.createElement('div');
@@ -297,21 +291,21 @@
             decBtn.className = 'btn btn-outline-primary btn-sm btn-touch px-2';
             decBtn.textContent = '-';
             decBtn.setAttribute('aria-label', `Decrease quantity of ${item.name}`);
-            decBtn.addEventListener('click', () => updateQty(item.id, -1));
+            decBtn.addEventListener('click', () => updateQty(item.id, -1, item.color));
 
             const incBtn = document.createElement('button');
             incBtn.type = 'button';
             incBtn.className = 'btn btn-outline-primary btn-sm btn-touch px-2';
             incBtn.textContent = '+';
             incBtn.setAttribute('aria-label', `Increase quantity of ${item.name}`);
-            incBtn.addEventListener('click', () => updateQty(item.id, 1));
+            incBtn.addEventListener('click', () => updateQty(item.id, 1, item.color));
 
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'btn btn-link btn-sm text-danger px-2';
             removeBtn.textContent = 'Remove';
             removeBtn.setAttribute('aria-label', `Remove ${item.name} from cart`);
-            removeBtn.addEventListener('click', () => removeItem(item.id));
+            removeBtn.addEventListener('click', () => removeItem(item.id, item.color));
 
             controls.appendChild(decBtn);
             controls.appendChild(incBtn);
@@ -325,7 +319,8 @@
 
     function addToCart(product) {
         const items = loadCart();
-        const existing = items.find((item) => item.id === product.id);
+        const itemColor = product.color || '';
+        const existing = items.find((item) => item.id === product.id && (item.color || '') === itemColor);
         if (existing) {
             existing.qty += 1;
         } else {
@@ -333,6 +328,8 @@
                 id: product.id,
                 name: product.name,
                 price: Number(product.price),
+                image: product.image || '',
+                color: itemColor,
                 qty: 1,
             });
         }
@@ -341,16 +338,18 @@
         announce(`${product.name} added to cart.`);
     }
 
-    function updateQty(id, delta) {
+    function updateQty(id, delta, color) {
+        const targetColor = color || '';
         const items = loadCart()
-            .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+            .map((item) => (item.id === id && (item.color || '') === targetColor ? { ...item, qty: item.qty + delta } : item))
             .filter((item) => item.qty > 0);
         saveCart(items);
         renderCart();
     }
 
-    function removeItem(id) {
-        const items = loadCart().filter((item) => item.id !== id);
+    function removeItem(id, color) {
+        const targetColor = color || '';
+        const items = loadCart().filter((item) => !(item.id === id && (item.color || '') === targetColor));
         saveCart(items);
         renderCart();
         announce('Item removed from cart.');
@@ -388,6 +387,8 @@
             id: btn.dataset.productId || '',
             name: btn.dataset.productName || 'Product',
             price: Number(btn.dataset.productPrice || '0'),
+            image: btn.dataset.productImage || '',
+            color: btn.dataset.productColor || '',
         };
         if (!product.id) {
             return;
@@ -684,11 +685,54 @@
                     const variantName = baseName + ' (' + label + ')';
                     addToCartBtn.dataset.productPrice = String(varPrice);
                     addToCartBtn.dataset.productName = variantName;
+                    addToCartBtn.dataset.productColor = label;
+                    if (varImage) {
+                        addToCartBtn.dataset.productImage = varImage;
+                    }
                     if (waBtn) {
                         const phone = (document.getElementById('cartDrawer')?.dataset.whatsapp) || '254786178372';
                         const msg = 'Hello XGAMERtechnologies, I would like to order: ' + variantName + ' (Ksh ' + varPrice.toLocaleString('en-KE') + ').';
                         waBtn.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
                     }
+                }
+            });
+        });
+    }
+
+    // Privacy-friendly lazy OpenStreetMap embed
+    document.querySelectorAll('.js-load-map-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const container = btn.closest('.js-map-container');
+            if (!container) {
+                return;
+            }
+            const src = container.dataset.mapSrc || '';
+            const title = container.dataset.mapTitle || 'XGAMERtechnologies shop location map';
+            if (!src) {
+                return;
+            }
+            const iframe = document.createElement('iframe');
+            iframe.src = src;
+            iframe.title = title;
+            iframe.loading = 'lazy';
+            iframe.referrerPolicy = 'no-referrer-when-downgrade';
+            iframe.className = 'shop-map-iframe';
+            container.replaceChildren(iframe);
+        });
+    });
+
+    // Services page: pre-select service when clicking "Book this service"
+    const serviceSelect = document.getElementById('service-type');
+    const serviceNameInput = document.getElementById('service-name');
+    if (serviceSelect) {
+        document.querySelectorAll('.js-book-service').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.dataset.serviceName || '';
+                if (chosen) {
+                    serviceSelect.value = chosen;
+                }
+                if (serviceNameInput) {
+                    window.setTimeout(() => serviceNameInput.focus({ preventScroll: true }), 250);
                 }
             });
         });

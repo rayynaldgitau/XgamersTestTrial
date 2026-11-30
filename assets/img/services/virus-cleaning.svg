@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Virus removal and system cleaning illustration">
+  <rect width="800" height="600" fill="#eef2f6"/>
+  <path d="M400 104l168 64v124c0 106-71 190-168 214-97-24-168-108-168-214V168l168-64z" fill="#ffffff" stroke="#cbd5e1" stroke-width="4"/>
+  <path d="M400 132l138 52v104c0 88-58 158-138 180-80-22-138-92-138-180V184l138-52z" fill="#f8fafc" stroke="#d3dce6" stroke-width="2"/>
+  <circle cx="400" cy="286" r="64" fill="#e8eefc" stroke="#1e40af" stroke-width="3"/>
+  <path d="M372 286l20 20 38-40" fill="none" stroke="#1e40af" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="312" y="380" width="176" height="14" rx="7" fill="#cbd5e1"/>
+</svg>

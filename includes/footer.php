@@ -26,11 +26,9 @@
             <div class="d-flex gap-2">
                 <button type="button" id="cartClearBtn" class="btn btn-outline-primary btn-touch">Clear</button>
                 <a id="cartCheckoutLink"
-                   href="#"
-                   class="btn btn-primary btn-touch flex-grow-1"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    Order Cart on WhatsApp
+                   href="checkout.php"
+                   class="btn btn-primary btn-touch flex-grow-1">
+                    Checkout
                 </a>
             </div>
         </div>

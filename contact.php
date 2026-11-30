@@ -251,22 +251,22 @@ require __DIR__ . '/includes/header.php';
 
             <div class="col-lg-5">
                 <aside class="surface-card p-4" aria-labelledby="store-details-heading">
-                    <h2 id="store-details-heading" class="h4 fw-bold mb-3">Store Details</h2>
+                    <h2 id="store-details-heading" class="h4 fw-bold mb-3">Quick Contact</h2>
+                    <p class="text-secondary mb-3">
+                        Prefer a direct call or chat? Reach our Moi Avenue bench during business hours.
+                    </p>
                     <dl class="mb-4">
-                        <dt class="small text-uppercase text-secondary">Physical Location</dt>
-                        <dd class="mb-3 fw-semibold"><?= e(SITE_INFO['address']) ?></dd>
-
                         <dt class="small text-uppercase text-secondary">Phone &amp; WhatsApp</dt>
                         <dd class="mb-3">
-                            <a class="footer-link fw-semibold" href="tel:<?= e(SITE_INFO['phone_primary']) ?>"><?= e(SITE_INFO['phone_primary']) ?></a><br>
-                            <a class="footer-link fw-semibold" href="tel:<?= e(SITE_INFO['phone_secondary']) ?>"><?= e(SITE_INFO['phone_secondary']) ?></a>
+                            <a class="footer-link fw-semibold" href="tel:<?= e(SHOP_LOCATION['phone_primary']) ?>"><?= e(SHOP_LOCATION['phone_primary']) ?></a><br>
+                            <a class="footer-link fw-semibold" href="tel:<?= e(SHOP_LOCATION['phone_secondary']) ?>"><?= e(SHOP_LOCATION['phone_secondary']) ?></a>
                         </dd>
 
                         <dt class="small text-uppercase text-secondary">Opening Hours</dt>
-                        <dd class="mb-0"><?= e(SITE_INFO['hours']) ?></dd>
+                        <dd class="mb-0"><?= e(SHOP_LOCATION['hours']) ?></dd>
                     </dl>
 
-                    <a href="<?= e(whatsapp_url(SITE_INFO['whatsapp_digits'], 'Hello XGAMERtechnologies, I would like to speak with sales/support.')) ?>"
+                    <a href="<?= e(whatsapp_url(SHOP_LOCATION['whatsapp_digits'], 'Hello XGAMERtechnologies, I would like to speak with sales/support.')) ?>"
                        class="btn btn-outline-primary btn-touch w-100"
                        target="_blank"
                        rel="noopener noreferrer">
@@ -275,6 +275,14 @@ require __DIR__ . '/includes/header.php';
                 </aside>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light border-top" aria-labelledby="contact-map-heading">
+    <div class="container">
+        <h2 id="contact-map-heading" class="h3 fw-bold mb-1">Find Us in Nairobi CBD</h2>
+        <p class="text-secondary mb-4">Drop off repairs, test a build, or collect your order at Veteran House.</p>
+        <?php require __DIR__ . '/includes/map-embed.php'; ?>
     </div>
 </section>
 

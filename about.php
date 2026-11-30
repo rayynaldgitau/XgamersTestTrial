@@ -80,25 +80,17 @@ require __DIR__ . '/includes/header.php';
 
 <section class="py-5 bg-light border-top" aria-labelledby="visit-heading">
     <div class="container">
-        <div class="surface-card p-4 p-lg-5">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-8">
-                    <h2 id="visit-heading" class="h3 fw-bold mb-2">Visit Our Nairobi Showroom</h2>
-                    <p class="mb-2"><strong>Location:</strong> <?= e(SITE_INFO['address']) ?></p>
-                    <p class="mb-2">
-                        <strong>Phone:</strong>
-                        <a class="footer-link" href="tel:<?= e(SITE_INFO['phone_primary']) ?>"><?= e(SITE_INFO['phone_primary']) ?></a>
-                        /
-                        <a class="footer-link" href="tel:<?= e(SITE_INFO['phone_secondary']) ?>"><?= e(SITE_INFO['phone_secondary']) ?></a>
-                    </p>
-                    <p class="text-secondary mb-0"><strong>Hours:</strong> <?= e(SITE_INFO['hours']) ?></p>
-                </div>
-                <div class="col-lg-4 d-flex flex-column gap-2">
-                    <a href="contact.php" class="btn btn-primary btn-touch">Send Us a Message</a>
-                    <a href="pc-builder.php" class="btn btn-outline-primary btn-touch">Launch PC Builder</a>
-                </div>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+            <div>
+                <h2 id="visit-heading" class="h3 fw-bold mb-1">Visit Our Nairobi Showroom</h2>
+                <p class="text-secondary mb-0">Find us on the 5th floor of Veteran House along Moi Avenue.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="contact.php" class="btn btn-primary btn-touch">Send Us a Message</a>
+                <a href="pc-builder.php" class="btn btn-outline-primary btn-touch">Launch PC Builder</a>
             </div>
         </div>
+        <?php require __DIR__ . '/includes/map-embed.php'; ?>
     </div>
 </section>
 
