@@ -7,7 +7,7 @@ declare(strict_types=1);
 $categoryTreeGroups = [
     'Games & Consoles' => ['pc-games', 'playstation-games', 'gamepads-wheels'],
     'Computers' => ['gaming-computers', 'refurbished-computers', 'monitors'],
-    'PC Components' => ['graphics-cards', 'processors', 'motherboards', 'memory', 'storage', 'cases', 'power-supplies'],
+    'PC Components' => ['graphics-cards', 'processors', 'motherboards', 'memory', 'storage', 'cases', 'power-supplies', 'cooling'],
     'Peripherals & Cables' => ['keyboards-mice', 'cables-adapters', 'accessories'],
 ];
 ?>

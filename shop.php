@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/data.php';
+require_once __DIR__ . '/includes/catalog-helpers.php';
 
 /**
  * Extract and whitelist a string-array GET parameter against allowed values.
@@ -82,21 +83,7 @@ $rawRating = filter_input(INPUT_GET, 'rating', FILTER_VALIDATE_INT);
 $selectedRating = in_array($rawRating, [3, 4], true) ? $rawRating : 0;
 
 // Dynamic niche filters for the selected category
-$activeNicheSchema = CATEGORY_NICHE_FILTERS[$selectedCategory] ?? [];
-$nicheOptions = [];
-foreach ($activeNicheSchema as $nicheKey => $nicheLabel) {
-    $vals = [];
-    foreach (PRODUCTS as $p) {
-        if ($p['category'] === $selectedCategory && !empty($p['niche'][$nicheKey])) {
-            $vals[] = (string) $p['niche'][$nicheKey];
-        }
-    }
-    $vals = array_values(array_unique($vals));
-    sort($vals, SORT_NATURAL | SORT_FLAG_CASE);
-    if ($vals !== []) {
-        $nicheOptions[$nicheKey] = ['label' => $nicheLabel, 'values' => $vals];
-    }
-}
+$nicheOptions = get_category_niche_options(PRODUCTS, $selectedCategory);
 
 $selectedNiche = [];
 if (isset($_GET['niche']) && is_array($_GET['niche'])) {
@@ -139,81 +126,23 @@ foreach (PRODUCTS as $p) {
 }
 
 // 2. Filter products
-$filteredProducts = array_values(array_filter(
-    PRODUCTS,
-    static function (array $p) use (
-        $selectedCategory,
-        $searchQuery,
-        $minPrice,
-        $maxPrice,
-        $selectedBrands,
-        $selectedManufacturers,
-        $selectedRating,
-        $selectedAvailability,
-        $selectedConditions,
-        $selectedColors,
-        $selectedSizes,
-        $selectedNiche
-    ): bool {
-        if ($selectedCategory !== 'all' && $p['category'] !== $selectedCategory) {
-            return false;
-        }
-        if ($searchQuery !== '') {
-            $catName = PRODUCT_CATEGORIES[$p['category']] ?? '';
-            $haystack = $p['name'] . ' ' . $p['summary'] . ' ' . ($p['brand'] ?? '') . ' ' . ($p['manufacturer'] ?? '') . ' ' . $catName;
-            if (mb_stripos($haystack, $searchQuery) === false) {
-                return false;
-            }
-        }
-        if ($minPrice !== null && $p['price'] < $minPrice) {
-            return false;
-        }
-        if ($maxPrice !== null && $p['price'] > $maxPrice) {
-            return false;
-        }
-        if ($selectedBrands !== [] && !in_array($p['brand'] ?? '', $selectedBrands, true)) {
-            return false;
-        }
-        if ($selectedManufacturers !== [] && !in_array($p['manufacturer'] ?? '', $selectedManufacturers, true)) {
-            return false;
-        }
-        if ($selectedRating > 0 && (float) ($p['rating'] ?? 0) < $selectedRating) {
-            return false;
-        }
-        if ($selectedAvailability !== [] && !in_array($p['availability'] ?? 'in-stock', $selectedAvailability, true)) {
-            return false;
-        }
-        if ($selectedConditions !== [] && !in_array($p['condition_slug'] ?? 'new', $selectedConditions, true)) {
-            return false;
-        }
-        if ($selectedColors !== [] && array_intersect($p['colors'] ?? [], $selectedColors) === []) {
-            return false;
-        }
-        if ($selectedSizes !== [] && !in_array($p['size'] ?? '', $selectedSizes, true)) {
-            return false;
-        }
-        foreach ($selectedNiche as $nKey => $allowedVals) {
-            $pVal = (string) ($p['niche'][$nKey] ?? '');
-            if (!in_array($pVal, $allowedVals, true)) {
-                return false;
-            }
-        }
-        return true;
-    }
-));
+$filteredProducts = filter_products(PRODUCTS, [
+    'category' => $selectedCategory,
+    'q' => $searchQuery,
+    'min_price' => $minPrice,
+    'max_price' => $maxPrice,
+    'brands' => $selectedBrands,
+    'manufacturers' => $selectedManufacturers,
+    'rating' => $selectedRating,
+    'availability' => $selectedAvailability,
+    'conditions' => $selectedConditions,
+    'colors' => $selectedColors,
+    'sizes' => $selectedSizes,
+    'niche' => $selectedNiche,
+]);
 
 // 3. Sort products
-usort($filteredProducts, static function (array $a, array $b) use ($selectedSort): int {
-    return match ($selectedSort) {
-        'price-asc' => $a['price'] <=> $b['price'],
-        'price-desc' => $b['price'] <=> $a['price'],
-        'rating-desc' => (($b['rating'] ?? 0) <=> ($a['rating'] ?? 0)) ?: (($b['review_count'] ?? 0) <=> ($a['review_count'] ?? 0)),
-        'newest' => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''),
-        'bestselling' => ($b['sales_count'] ?? 0) <=> ($a['sales_count'] ?? 0),
-        'name-asc' => strcasecmp($a['name'], $b['name']),
-        default => ((int) !empty($b['featured'])) <=> ((int) !empty($a['featured'])),
-    };
-});
+$filteredProducts = sort_products($filteredProducts, $selectedSort);
 
 // 4. Pagination
 $perPage = 12;
