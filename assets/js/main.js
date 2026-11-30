@@ -1,6 +1,17 @@
 (function () {
     'use strict';
 
+    // Sticky header scroll shadow
+    const siteHeader = document.getElementById('siteHeader');
+    if (siteHeader) {
+        const updateHeaderShadow = () => {
+            siteHeader.classList.toggle('is-scrolled', window.scrollY > 8);
+        };
+        window.addEventListener('scroll', updateHeaderShadow, { passive: true });
+        updateHeaderShadow();
+    }
+
+    // Mobile hamburger menu
     const toggleBtn = document.getElementById('navToggleBtn');
     const navCollapse = document.getElementById('primaryNav');
 
@@ -18,6 +29,167 @@
                 toggleBtn.focus();
             }
         });
+    }
+
+    // Desktop Shop categories dropdown
+    const shopDropdownBtn = document.getElementById('shopDropdownBtn');
+    const shopDropdownMenu = document.getElementById('shopDropdownMenu');
+
+    if (shopDropdownBtn && shopDropdownMenu) {
+        const closeShopDropdown = (restoreFocus) => {
+            shopDropdownMenu.hidden = true;
+            shopDropdownBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) {
+                shopDropdownBtn.focus();
+            }
+        };
+
+        shopDropdownBtn.addEventListener('click', function () {
+            const willOpen = shopDropdownMenu.hidden;
+            shopDropdownMenu.hidden = !willOpen;
+            shopDropdownBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+
+        shopDropdownBtn.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                shopDropdownMenu.hidden = false;
+                shopDropdownBtn.setAttribute('aria-expanded', 'true');
+                const firstItem = shopDropdownMenu.querySelector('.nav-dropdown-item');
+                if (firstItem) {
+                    firstItem.focus();
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && !shopDropdownMenu.hidden) {
+                closeShopDropdown(true);
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!shopDropdownMenu.hidden && !event.target.closest('.nav-dropdown')) {
+                closeShopDropdown(false);
+            }
+        });
+    }
+
+    // Accessible promotional poster carousel
+    const promoCarousel = document.getElementById('promoCarousel');
+    if (promoCarousel) {
+        const slides = Array.from(promoCarousel.querySelectorAll('.promo-slide'));
+        const dots = Array.from(promoCarousel.querySelectorAll('.promo-dot'));
+        const prevBtn = document.getElementById('promoPrevBtn');
+        const nextBtn = document.getElementById('promoNextBtn');
+        const pauseBtn = document.getElementById('promoPauseBtn');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let currentSlide = 0;
+        let isPaused = prefersReducedMotion;
+        let autoTimer = null;
+
+        const updateSlide = (nextIndex) => {
+            if (slides.length === 0) {
+                return;
+            }
+            currentSlide = (nextIndex + slides.length) % slides.length;
+            slides.forEach((slide, idx) => {
+                const active = idx === currentSlide;
+                slide.classList.toggle('is-active', active);
+                slide.setAttribute('aria-hidden', String(!active));
+                const cta = slide.querySelector('.poster-cta');
+                if (cta) {
+                    cta.setAttribute('tabindex', active ? '0' : '-1');
+                }
+            });
+            dots.forEach((dot, idx) => {
+                const active = idx === currentSlide;
+                dot.classList.toggle('is-active', active);
+                dot.setAttribute('aria-selected', String(active));
+            });
+        };
+
+        const stopAuto = () => {
+            if (autoTimer !== null) {
+                window.clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        };
+
+        const startAuto = () => {
+            stopAuto();
+            if (!isPaused && slides.length > 1) {
+                autoTimer = window.setInterval(() => updateSlide(currentSlide + 1), 6000);
+            }
+        };
+
+        const syncPauseButton = () => {
+            if (!pauseBtn) {
+                return;
+            }
+            pauseBtn.setAttribute('aria-pressed', String(isPaused));
+            pauseBtn.textContent = isPaused ? 'Play' : 'Pause';
+            pauseBtn.setAttribute('aria-label', isPaused ? 'Play promotions' : 'Pause promotions');
+        };
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => updateSlide(currentSlide - 1));
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => updateSlide(currentSlide + 1));
+        }
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                const target = Number(dot.dataset.slideTo || '0');
+                updateSlide(target);
+            });
+        });
+
+        if (pauseBtn) {
+            syncPauseButton();
+            pauseBtn.addEventListener('click', () => {
+                isPaused = !isPaused;
+                syncPauseButton();
+                if (isPaused) {
+                    stopAuto();
+                } else {
+                    startAuto();
+                }
+            });
+        }
+
+        promoCarousel.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                updateSlide(currentSlide - 1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                updateSlide(currentSlide + 1);
+            }
+        });
+
+        let pointerStartX = null;
+        promoCarousel.addEventListener('pointerdown', (event) => {
+            pointerStartX = event.clientX;
+        });
+        promoCarousel.addEventListener('pointerup', (event) => {
+            if (pointerStartX === null) {
+                return;
+            }
+            const deltaX = event.clientX - pointerStartX;
+            pointerStartX = null;
+            if (Math.abs(deltaX) >= 40) {
+                updateSlide(deltaX < 0 ? currentSlide + 1 : currentSlide - 1);
+            }
+        });
+
+        promoCarousel.addEventListener('mouseenter', stopAuto);
+        promoCarousel.addEventListener('mouseleave', startAuto);
+        promoCarousel.addEventListener('focusin', stopAuto);
+        promoCarousel.addEventListener('focusout', startAuto);
+
+        startAuto();
     }
 
     // Shopping cart state persisted in localStorage

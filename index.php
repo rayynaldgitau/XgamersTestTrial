@@ -4,57 +4,117 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/data.php';
 
-$pageTitle = 'XGAMERtechnologies | PC Games, PlayStation, Gaming PCs & Accessories in Nairobi';
-$pageDescription = 'Shop recent PC games, PlayStation & console games, custom gaming PCs, and accessories at Veteran House, Moi Avenue, Nairobi.';
+$pageTitle = 'XGAMERtechnologies | Promotions & Categories - Games & Computers Nairobi';
+$pageDescription = 'Browse PC games, PlayStation games, custom gaming computers, Ex-UK refurbished systems, monitors, GPUs, and accessories at XGAMERtechnologies Nairobi.';
 $activePage = 'home';
+
+// Compute dynamic product counts per category from PRODUCTS
+$categoryCounts = [];
+foreach (PRODUCTS as $product) {
+    $cat = $product['category'] ?? '';
+    $categoryCounts[$cat] = ($categoryCounts[$cat] ?? 0) + 1;
+}
+
+$totalSlides = count(PROMO_POSTERS);
 
 require __DIR__ . '/includes/header.php';
 ?>
 
-<h1 class="visually-hidden">XGAMERtechnologies Storefront — PC Games, Console Games, Gaming PCs and Accessories</h1>
+<h1 class="visually-hidden">XGAMERtechnologies Store Promotions and Categories</h1>
 
-<div class="container py-3 py-md-4">
-    <?php foreach (HOME_SECTIONS as $sectionIndex => $section): ?>
-        <?php
-        $sectionProducts = array_slice(
-            array_values(array_filter(
-                PRODUCTS,
-                static fn(array $product): bool => $product['category'] === $section['category']
-            )),
-            0,
-            $section['limit']
-        );
-        $headingId = 'section-' . $section['category'];
-        $isFirstSection = ($sectionIndex === 0);
-        ?>
-        <section class="<?= $isFirstSection ? 'mb-4 pb-2' : 'py-3 border-top' ?>" aria-labelledby="<?= e($headingId) ?>">
-            <div class="d-flex justify-content-between align-items-baseline gap-2 mb-3">
-                <div>
-                    <h2 id="<?= e($headingId) ?>" class="h4 fw-bold mb-0"><?= e($section['title']) ?></h2>
-                    <?php if (!empty($section['subtitle'])): ?>
-                        <p class="small text-secondary mb-0"><?= e($section['subtitle']) ?></p>
-                    <?php endif; ?>
-                </div>
-                <a href="<?= e(build_shop_url(['category' => $section['category']])) ?>"
-                   class="btn btn-outline-primary btn-sm btn-touch flex-shrink-0"
-                   aria-label="View all <?= e($section['title']) ?>">
-                    View all
-                </a>
-            </div>
-
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
-                <?php foreach ($sectionProducts as $productIndex => $product): ?>
-                    <?php
-                    $isAboveFold = ($isFirstSection && $productIndex < 4);
-                    require __DIR__ . '/includes/product-card.php';
-                    ?>
+<section class="py-3 py-md-4" aria-label="Featured promotions">
+    <div class="container">
+        <div id="promoCarousel"
+             class="promo-carousel position-relative rounded-4 overflow-hidden"
+             role="region"
+             aria-roledescription="carousel"
+             aria-label="Store promotions">
+            <div class="promo-track" id="promoTrack">
+                <?php foreach (PROMO_POSTERS as $slideIndex => $poster): ?>
+                    <?php require __DIR__ . '/includes/poster-slide.php'; ?>
                 <?php endforeach; ?>
             </div>
-        </section>
-    <?php endforeach; ?>
-</div>
 
-<section class="trust-strip border-top bg-light py-3" aria-label="Store location, phone, and delivery">
+            <div class="promo-controls d-flex align-items-center justify-content-between gap-2 px-3 pb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button"
+                            id="promoPrevBtn"
+                            class="btn promo-ctrl-btn btn-touch"
+                            aria-label="Previous promotion">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15 18-6-6 6-6"/>
+                        </svg>
+                    </button>
+                    <button type="button"
+                            id="promoNextBtn"
+                            class="btn promo-ctrl-btn btn-touch"
+                            aria-label="Next promotion">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6"/>
+                        </svg>
+                    </button>
+                    <button type="button"
+                            id="promoPauseBtn"
+                            class="btn promo-ctrl-btn btn-touch px-3"
+                            aria-pressed="false"
+                            aria-label="Pause promotions">
+                        Pause
+                    </button>
+                </div>
+
+                <div class="promo-dots d-flex align-items-center gap-2" role="tablist" aria-label="Choose a promotion">
+                    <?php foreach (PROMO_POSTERS as $dotIndex => $poster): ?>
+                        <button type="button"
+                                class="promo-dot<?= $dotIndex === 0 ? ' is-active' : '' ?>"
+                                role="tab"
+                                aria-selected="<?= $dotIndex === 0 ? 'true' : 'false' ?>"
+                                aria-label="Show promotion <?= $dotIndex + 1 ?>: <?= e($poster['title']) ?>"
+                                data-slide-to="<?= $dotIndex ?>">
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mt-2">
+            <?php foreach (PROMO_TILES as $tile): ?>
+                <div class="col">
+                    <a href="<?= e($tile['href']) ?>" class="promo-tile surface-card h-100 d-flex flex-column justify-content-between p-3 text-decoration-none">
+                        <div>
+                            <h2 class="h6 fw-bold text-dark mb-1"><?= e($tile['title']) ?></h2>
+                            <p class="small text-secondary mb-2"><?= e($tile['detail']) ?></p>
+                        </div>
+                        <span class="small fw-semibold text-primary text-decoration-underline"><?= e($tile['cta']) ?></span>
+                    </a>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="py-3 py-md-4 border-top bg-light" aria-labelledby="categories-heading">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-baseline gap-2 mb-3">
+            <h2 id="categories-heading" class="h4 fw-bold mb-0">Shop by Category</h2>
+            <a href="shop.php" class="btn btn-outline-primary btn-sm btn-touch">All products</a>
+        </div>
+
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            <?php foreach (PRODUCT_CATEGORIES as $catSlug => $catLabel): ?>
+                <?php
+                if ($catSlug === 'all') {
+                    continue;
+                }
+                $catMeta = CATEGORY_META[$catSlug] ?? ['icon' => 'disc', 'blurb' => ''];
+                $catCount = $categoryCounts[$catSlug] ?? 0;
+                require __DIR__ . '/includes/category-card.php';
+                ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="trust-strip border-top bg-white py-3" aria-label="Store location, phone, and delivery">
     <div class="container">
         <div class="row g-3 text-center text-md-start small">
             <div class="col-md-4">

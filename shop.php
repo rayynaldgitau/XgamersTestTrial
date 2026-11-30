@@ -65,7 +65,7 @@ $pagedProducts = array_slice($filteredProducts, $offset, $perPage);
 
 $categoryLabel = PRODUCT_CATEGORIES[$selectedCategory];
 $pageTitle = $categoryLabel . ' | Shop - XGAMERtechnologies';
-$pageDescription = 'Browse ' . $categoryLabel . ' at XGAMERtechnologies Nairobi. Search, filter, and order via cart or WhatsApp.';
+$pageDescription = 'Browse ' . $categoryLabel . ' at XGAMERtechnologies Nairobi. Search, filter, sort by price, and order via cart or WhatsApp.';
 $activePage = 'shop';
 
 require __DIR__ . '/includes/header.php';
@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
 
 <section class="py-3 bg-light border-bottom">
     <div class="container">
-        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-3">
             <div>
                 <h1 class="h3 fw-bold mb-1"><?= e($categoryLabel) ?></h1>
                 <p class="small text-secondary mb-0">
@@ -93,7 +93,7 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
 
                 <label for="shopSortSelect" class="small fw-semibold text-secondary mb-0">Sort:</label>
-                <select id="shopSortSelect" name="sort" class="form-select w-auto pe-5">
+                <select id="shopSortSelect" name="sort" class="xg-select">
                     <?php foreach (SHOP_SORT_OPTIONS as $sortKey => $sortLabel): ?>
                         <option value="<?= e($sortKey) ?>" <?= $selectedSort === $sortKey ? 'selected' : '' ?>>
                             <?= e($sortLabel) ?>
@@ -107,6 +107,25 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </form>
         </div>
+
+        <nav aria-label="Product categories">
+            <ul class="nav nav-pills flex-wrap gap-2">
+                <?php foreach (PRODUCT_CATEGORIES as $slug => $label): ?>
+                    <?php $isActive = ($selectedCategory === $slug); ?>
+                    <li class="nav-item">
+                        <a href="<?= e(build_shop_url([
+                            'category' => $slug,
+                            'q' => $searchQuery,
+                            'sort' => $selectedSort,
+                        ])) ?>"
+                           class="btn btn-sm btn-touch <?= $isActive ? 'btn-primary' : 'btn-outline-primary bg-white' ?>"
+                           <?= $isActive ? 'aria-current="page"' : '' ?>>
+                            <?= e($label) ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </nav>
     </div>
 </section>
 
@@ -118,7 +137,7 @@ require __DIR__ . '/includes/header.php';
             <div class="surface-card p-4 text-center my-3" role="status">
                 <h3 class="h5 fw-bold mb-2">No matching products found</h3>
                 <p class="text-secondary mb-3">
-                    Try searching for <strong>FC 25</strong>, <strong>PS5</strong>, <strong>RTX</strong>, or <strong>keyboard</strong>, or browse all products.
+                    Try searching for <strong>FC 25</strong>, <strong>PS5</strong>, <strong>RTX</strong>, or <strong>SSD</strong>, or browse all products.
                 </p>
                 <a href="shop.php" class="btn btn-primary btn-touch">View all products</a>
             </div>

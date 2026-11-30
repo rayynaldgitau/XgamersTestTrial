@@ -24,41 +24,92 @@ $headerCategory = $selectedCategory ?? '';
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
-    <header class="site-header border-bottom bg-white sticky-lg-top">
+    <header id="siteHeader" class="site-header border-bottom bg-white sticky-top">
         <div class="container py-2">
-            <div class="d-flex flex-wrap align-items-center gap-2 gap-lg-3">
-                <a class="navbar-brand fw-bold d-flex align-items-center gap-2 me-auto me-lg-0" href="index.php">
+            <div class="header-shell">
+                <a class="header-brand navbar-brand fw-bold d-flex align-items-center gap-2" href="index.php">
                     <span class="brand-mark" aria-hidden="true">XG</span>
                     <span>XGAMER<span class="brand-sub d-none d-sm-inline">technologies</span></span>
                 </a>
 
-                <form action="shop.php" method="get" role="search" class="header-search-form order-3 order-lg-2 flex-grow-1">
-                    <?php if ($headerCategory !== '' && $headerCategory !== 'all'): ?>
-                        <input type="hidden" name="category" value="<?= e($headerCategory) ?>">
-                    <?php endif; ?>
-                    <label class="visually-hidden" for="headerSearchInput">Search games, PCs, and accessories</label>
-                    <div class="input-group">
-                        <input type="search"
-                               id="headerSearchInput"
-                               name="q"
-                               value="<?= e($headerSearchQuery) ?>"
-                               class="form-control form-control-sm"
-                               placeholder="Search PC games, PS5, RTX builds, keyboards..."
-                               maxlength="100">
-                        <button type="submit" class="btn btn-primary btn-sm btn-touch px-3" aria-label="Search catalog">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="11" cy="11" r="8"/>
-                                <path d="m21 21-4.3-4.3"/>
-                            </svg>
-                            <span class="d-none d-sm-inline">Search</span>
-                        </button>
+                <nav class="header-nav" aria-label="Primary navigation">
+                    <div class="collapse navbar-collapse d-lg-block" id="primaryNav">
+                        <ul class="header-nav-list list-unstyled mb-0">
+                            <?php foreach (NAV_ITEMS as $item): ?>
+                                <?php $isCurrent = ($activePage === $item['key']); ?>
+                                <?php if ($item['key'] === 'shop'): ?>
+                                    <li class="nav-item nav-dropdown">
+                                        <a class="nav-link d-lg-none<?= $isCurrent ? ' active fw-semibold' : '' ?>"
+                                           href="shop.php"
+                                           <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+                                            Shop
+                                        </a>
+                                        <button type="button"
+                                                id="shopDropdownBtn"
+                                                class="nav-link nav-dropdown-trigger d-none d-lg-inline-flex<?= $isCurrent ? ' active fw-semibold' : '' ?>"
+                                                aria-expanded="false"
+                                                aria-controls="shopDropdownMenu"
+                                                aria-haspopup="true"
+                                                <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+                                            <span>Shop</span>
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m6 9 6 6 6-6"/>
+                                            </svg>
+                                        </button>
+                                        <div id="shopDropdownMenu" class="nav-dropdown-menu shadow-lg border bg-white rounded-3 p-2" hidden>
+                                            <?php foreach (PRODUCT_CATEGORIES as $slug => $label): ?>
+                                                <?php $isCatCurrent = ($isCurrent && $headerCategory === $slug); ?>
+                                                <a href="<?= e(build_shop_url(['category' => $slug])) ?>"
+                                                   class="nav-dropdown-item<?= $isCatCurrent ? ' is-active' : '' ?>"
+                                                   <?= $isCatCurrent ? 'aria-current="page"' : '' ?>>
+                                                    <?= e($label) ?>
+                                                </a>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    </li>
+                                <?php else: ?>
+                                    <li class="nav-item">
+                                        <a class="nav-link<?= $isCurrent ? ' active fw-semibold' : '' ?>"
+                                           href="<?= e($item['href']) ?>"
+                                           <?= $isCurrent ? 'aria-current="page"' : '' ?>>
+                                            <?= e($item['label']) ?>
+                                        </a>
+                                    </li>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                            <li class="nav-item d-lg-none pt-1">
+                                <a href="contact.php" class="btn btn-outline-primary btn-sm btn-touch w-100">Login</a>
+                            </li>
+                        </ul>
                     </div>
-                </form>
+                </nav>
 
-                <div class="d-flex align-items-center gap-2 order-2 order-lg-3">
+                <div class="header-actions d-flex align-items-center gap-2">
+                    <form action="shop.php" method="get" role="search" class="header-search-form">
+                        <?php if ($headerCategory !== '' && $headerCategory !== 'all'): ?>
+                            <input type="hidden" name="category" value="<?= e($headerCategory) ?>">
+                        <?php endif; ?>
+                        <label class="visually-hidden" for="headerSearchInput">Search games, PCs, and accessories</label>
+                        <div class="input-group">
+                            <input type="search"
+                                   id="headerSearchInput"
+                                   name="q"
+                                   value="<?= e($headerSearchQuery) ?>"
+                                   class="form-control form-control-sm"
+                                   placeholder="Search games, GPUs..."
+                                   maxlength="100">
+                            <button type="submit" class="btn btn-primary btn-sm btn-touch px-2 px-sm-3" aria-label="Search catalog">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <path d="m21 21-4.3-4.3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+
                     <button type="button"
                             id="cartOpenBtn"
-                            class="btn btn-outline-primary btn-sm btn-touch px-2 px-sm-3"
+                            class="btn btn-outline-primary btn-sm btn-touch px-2 px-sm-3 text-nowrap"
                             aria-controls="cartDrawer"
                             aria-expanded="false">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -66,10 +117,14 @@ $headerCategory = $selectedCategory ?? '';
                             <circle cx="19" cy="21" r="1"/>
                             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                         </svg>
-                        <span class="d-none d-sm-inline">Cart</span>
+                        <span class="d-none d-xl-inline">Cart</span>
                         <span class="visually-hidden">Open shopping cart, items:</span>
                         <span id="cartCountBadge" class="badge rounded-pill bg-primary text-white" aria-live="polite">0</span>
                     </button>
+
+                    <a href="contact.php" class="btn btn-outline-primary btn-sm btn-touch d-none d-lg-inline-flex text-nowrap px-3">
+                        Login
+                    </a>
 
                     <button class="navbar-toggler d-lg-none"
                             type="button"
@@ -84,42 +139,8 @@ $headerCategory = $selectedCategory ?? '';
                         </svg>
                     </button>
                 </div>
-
-                <nav class="navbar navbar-expand-lg p-0 order-4 w-100 w-lg-auto" aria-label="Primary navigation">
-                    <div class="collapse navbar-collapse" id="primaryNav">
-                        <ul class="navbar-nav align-items-lg-center gap-lg-1 pt-2 pt-lg-0">
-                            <?php foreach (NAV_ITEMS as $item): ?>
-                                <?php $isCurrent = ($activePage === $item['key']); ?>
-                                <li class="nav-item">
-                                    <a class="nav-link<?= $isCurrent ? ' active fw-semibold' : '' ?>"
-                                       href="<?= e($item['href']) ?>"
-                                       <?= $isCurrent ? 'aria-current="page"' : '' ?>>
-                                        <?= e($item['label']) ?>
-                                    </a>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                </nav>
             </div>
         </div>
-
-        <nav class="category-bar border-top bg-light" aria-label="Store categories">
-            <div class="container">
-                <ul class="category-bar-list list-unstyled d-flex flex-nowrap flex-lg-wrap align-items-center gap-1 py-1 mb-0">
-                    <?php foreach (PRODUCT_CATEGORIES as $slug => $label): ?>
-                        <?php $isCatActive = ($activePage === 'shop' && $headerCategory === $slug); ?>
-                        <li>
-                            <a href="<?= e(build_shop_url(['category' => $slug])) ?>"
-                               class="category-bar-link<?= $isCatActive ? ' is-active' : '' ?>"
-                               <?= $isCatActive ? 'aria-current="page"' : '' ?>>
-                                <?= e($label) ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        </nav>
     </header>
 
     <main id="main-content" tabindex="-1">
