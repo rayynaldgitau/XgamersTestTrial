@@ -8,13 +8,6 @@ $pageTitle = 'XGAMERtechnologies | Promotions & Categories - Games & Computers N
 $pageDescription = 'Browse PC games, PlayStation games, custom gaming computers, Ex-UK refurbished systems, monitors, GPUs, and accessories at XGAMERtechnologies Nairobi.';
 $activePage = 'home';
 
-// Compute dynamic product counts per category from PRODUCTS
-$categoryCounts = [];
-foreach (PRODUCTS as $product) {
-    $cat = $product['category'] ?? '';
-    $categoryCounts[$cat] = ($categoryCounts[$cat] ?? 0) + 1;
-}
-
 // New Arrivals & Best Sellers sorted from PRODUCTS
 $newArrivals = array_values(array_filter(PRODUCTS, static fn(array $p): bool => !empty($p['is_new'])));
 usort($newArrivals, static fn(array $a, array $b): int => strcmp($b['created_at'] ?? '', $a['created_at'] ?? ''));
@@ -38,7 +31,7 @@ require __DIR__ . '/includes/header.php';
              role="region"
              aria-roledescription="carousel"
              aria-label="Store promotions">
-            <div class="promo-track" id="promoTrack">
+            <div class="promo-track" id="promoTrack" aria-live="off">
                 <?php foreach (PROMO_POSTERS as $slideIndex => $poster): ?>
                     <?php require __DIR__ . '/includes/poster-slide.php'; ?>
                 <?php endforeach; ?>
@@ -85,19 +78,22 @@ require __DIR__ . '/includes/header.php';
             </div>
         </div>
 
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mt-2">
-            <?php foreach (PROMO_TILES as $tile): ?>
-                <div class="col">
-                    <a href="<?= e($tile['href']) ?>" class="promo-tile surface-card h-100 d-flex flex-column justify-content-between p-3 text-decoration-none">
-                        <div>
-                            <h2 class="h6 fw-bold text-dark mb-1"><?= e($tile['title']) ?></h2>
-                            <p class="small text-secondary mb-2"><?= e($tile['detail']) ?></p>
-                        </div>
-                        <span class="small fw-semibold text-primary text-decoration-underline"><?= e($tile['cta']) ?></span>
-                    </a>
-                </div>
+        <nav class="promo-strip-bar mt-3" aria-label="Store highlights">
+            <?php foreach (PROMO_STRIP as $stripItem): ?>
+                <a href="<?= e($stripItem['href']) ?>" class="promo-strip-link">
+                    <?php if ($stripItem['icon'] === 'tag'): ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    <?php elseif ($stripItem['icon'] === 'truck'): ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                    <?php elseif ($stripItem['icon'] === 'cpu'): ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M9 2v2M15 20v2M9 20v2M2 15h2M2 9h2M20 15h2M20 9h2"/></svg>
+                    <?php else: ?>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                    <?php endif; ?>
+                    <span><?= e($stripItem['label']) ?></span>
+                </a>
             <?php endforeach; ?>
-        </div>
+        </nav>
     </div>
 </section>
 
@@ -115,7 +111,6 @@ require __DIR__ . '/includes/header.php';
                     continue;
                 }
                 $catLabel = PRODUCT_CATEGORIES[$catSlug];
-                $catCount = $categoryCounts[$catSlug] ?? 0;
                 require __DIR__ . '/includes/category-card.php';
                 ?>
             <?php endforeach; ?>

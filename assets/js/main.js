@@ -597,13 +597,37 @@
     }
 
     // Product Detail Page: Gallery thumbnails & Colour variant swatches
-    const pdpMainImage = document.getElementById('pdpMainImage');
-    if (pdpMainImage) {
-        const setMainImage = (slug, altText) => {
-            pdpMainImage.src = 'assets/images/' + slug + '-800.webp';
-            pdpMainImage.srcset = 'assets/images/' + slug + '-400.webp 400w, assets/images/' + slug + '-800.webp 800w';
+    const pdpMediaWrap = document.getElementById('pdpMainMediaWrap');
+    if (pdpMediaWrap) {
+        const setMainImage = (basePath, altText, width, height) => {
+            if (!basePath) {
+                const ph = document.createElement('div');
+                ph.className = 'photo-coming-soon pdp-main-img';
+                ph.setAttribute('role', 'img');
+                ph.setAttribute('aria-label', altText || 'Photo coming soon');
+                ph.innerHTML = '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 19"/></svg><span>Photo coming soon</span>';
+                pdpMediaWrap.replaceChildren(ph);
+                return;
+            }
+            let img = document.getElementById('pdpMainImage');
+            if (!img) {
+                img = document.createElement('img');
+                img.id = 'pdpMainImage';
+                img.className = 'pdp-main-img';
+                img.sizes = '(max-width: 991px) 100vw, 50vw';
+                img.setAttribute('itemprop', 'image');
+                pdpMediaWrap.replaceChildren(img);
+            }
+            img.src = basePath + '-800.webp';
+            img.srcset = basePath + '-400.webp 400w, ' + basePath + '-800.webp 800w, ' + basePath + '-1200.webp 1200w';
+            if (width) {
+                img.width = Number(width);
+            }
+            if (height) {
+                img.height = Number(height);
+            }
             if (altText) {
-                pdpMainImage.alt = altText;
+                img.alt = altText;
             }
         };
 
@@ -612,7 +636,7 @@
             btn.addEventListener('click', () => {
                 thumbButtons.forEach((b) => b.classList.remove('is-active'));
                 btn.classList.add('is-active');
-                setMainImage(btn.dataset.slug || '', btn.dataset.alt || '');
+                setMainImage(btn.dataset.slug || '', btn.dataset.alt || '', btn.dataset.width, btn.dataset.height);
             });
         });
 
@@ -638,13 +662,14 @@
                 const varMember = Number(btn.dataset.variantMemberPrice || '0');
                 const varStock = btn.dataset.variantStock || 'In Stock';
                 const varImage = btn.dataset.variantImage || '';
+                const varWidth = btn.dataset.variantWidth || '800';
+                const varHeight = btn.dataset.variantHeight || '600';
 
                 if (colorNameEl) {
                     colorNameEl.textContent = label;
                 }
-                if (varImage) {
-                    setMainImage(varImage, (addToCartBtn ? addToCartBtn.dataset.productName : 'Product') + ' in ' + label);
-                }
+                const prodTitle = addToCartBtn ? addToCartBtn.dataset.productName : 'Product';
+                setMainImage(varImage, prodTitle + ' in ' + label, varWidth, varHeight);
                 if (priceEl && varPrice > 0) {
                     priceEl.textContent = 'Ksh ' + varPrice.toLocaleString('en-KE');
                 }

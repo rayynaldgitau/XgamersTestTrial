@@ -128,27 +128,67 @@ function whatsapp_url(string $phoneDigits, string $message): string
 }
 
 /**
- * Render an optimized responsive WebP image tag with explicit dimensions.
+ * Render an optimized responsive WebP image tag with explicit dimensions,
+ * or a neutral "Photo coming soon" placeholder when $pathOrSlug is empty.
  */
 function render_image(
-    string $slug,
+    string $pathOrSlug,
     string $alt,
     string $class = 'img-fluid',
     bool $eager = false,
-    string $sizes = '(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw'
+    string $sizes = '(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw',
+    int $width = 800,
+    int $height = 600
 ): string {
-    $safeSlug = preg_replace('/[^a-z0-9\-]/', '', $slug) ?? 'cat-gaming-pc';
-    $src400 = 'assets/images/' . $safeSlug . '-400.webp';
-    $src800 = 'assets/images/' . $safeSlug . '-800.webp';
+    $trimmed = trim($pathOrSlug);
+    if ($trimmed === '') {
+        return sprintf(
+            '<div class="photo-coming-soon %s" role="img" aria-label="%s">'
+            . '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            . '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="m21 15-5-5L5 19"/>'
+            . '</svg>'
+            . '<span>Photo coming soon</span>'
+            . '</div>',
+            e($class),
+            e($alt !== '' ? $alt : 'Photo coming soon')
+        );
+    }
+
     $loadingAttr = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
 
+    if (str_starts_with($trimmed, 'assets/')) {
+        $safeBase = preg_replace('/[^a-z0-9\-\/]/', '', $trimmed) ?? '';
+        $src400 = $safeBase . '-400.webp';
+        $src800 = $safeBase . '-800.webp';
+        $src1200 = $safeBase . '-1200.webp';
+        return sprintf(
+            '<img src="%s" srcset="%s 400w, %s 800w, %s 1200w" sizes="%s" alt="%s" width="%d" height="%d" class="%s" decoding="async" %s>',
+            e($src800),
+            e($src400),
+            e($src800),
+            e($src1200),
+            e($sizes),
+            e($alt),
+            $width,
+            $height,
+            e($class),
+            $loadingAttr
+        );
+    }
+
+    $safeSlug = preg_replace('/[^a-z0-9\-]/', '', $trimmed) ?? 'cat-gaming-pc';
+    $src400 = 'assets/images/' . $safeSlug . '-400.webp';
+    $src800 = 'assets/images/' . $safeSlug . '-800.webp';
+
     return sprintf(
-        '<img src="%s" srcset="%s 400w, %s 800w" sizes="%s" alt="%s" width="800" height="600" class="%s" decoding="async" %s>',
+        '<img src="%s" srcset="%s 400w, %s 800w" sizes="%s" alt="%s" width="%d" height="%d" class="%s" decoding="async" %s>',
         e($src800),
         e($src400),
         e($src800),
         e($sizes),
         e($alt),
+        $width,
+        $height,
         e($class),
         $loadingAttr
     );

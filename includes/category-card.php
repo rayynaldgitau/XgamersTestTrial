@@ -3,11 +3,10 @@ declare(strict_types=1);
 
 /**
  * Reusable visual category cover tile partial.
- * Expects $catSlug (string), $catLabel (string), $catMeta (array), and $catCount (int).
+ * Expects $catSlug (string), $catLabel (string), and $catMeta (array).
  */
 $coverSlug = $catMeta['image'] ?? 'cat-gaming-pc';
 $coverAlt = $catMeta['alt'] ?? $catLabel;
-$blurb = $catMeta['blurb'] ?? '';
 $isLarge = ($catMeta['featured_size'] ?? 'medium') === 'large';
 $tileClass = $isLarge ? 'category-tile category-tile-large' : 'category-tile';
 $sizes = $isLarge
@@ -17,10 +16,6 @@ $sizes = $isLarge
 <a href="<?= e(build_shop_url(['category' => $catSlug])) ?>" class="<?= e($tileClass) ?>">
     <?= render_image($coverSlug, $coverAlt, 'category-tile-img', false, $sizes) ?>
     <div class="category-tile-overlay">
-        <span class="category-tile-count"><?= $catCount ?> <?= $catCount === 1 ? 'item' : 'items' ?></span>
-        <h3 class="h5 fw-bold mb-1"><?= e($catLabel) ?></h3>
-        <?php if ($blurb !== ''): ?>
-            <p class="small mb-0 category-tile-blurb"><?= e($blurb) ?></p>
-        <?php endif; ?>
+        <h3 class="h5 fw-bold mb-0"><?= e($catLabel) ?></h3>
     </div>
 </a>

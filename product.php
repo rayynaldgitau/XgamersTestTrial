@@ -108,7 +108,9 @@ $avgRatingDisplay = $totalReviewsDisplay > 0
     ? round($ratingSum / $totalReviewsDisplay, 1)
     : (float) ($product['rating'] ?? 4.8);
 
-$gallery = $product['gallery'] ?? [['slug' => $product['image'], 'alt' => $product['alt']]];
+$gallery = !empty($product['gallery'])
+    ? $product['gallery']
+    : [['slug' => $product['image'] ?? '', 'width' => (int) ($product['image_width'] ?? 800), 'height' => (int) ($product['image_height'] ?? 600), 'alt' => $product['alt']]];
 $variants = $product['variants'] ?? [];
 $colors = $product['colors'] ?? [];
 $defaultColor = $colors[0] ?? '';
@@ -164,16 +166,20 @@ require __DIR__ . '/includes/header.php';
         <meta itemprop="sku" content="<?= e($product['id']) ?>">
         <div class="row g-4 align-items-start">
             <div class="col-lg-6">
-                <div class="pdp-gallery-main mb-3">
-                    <img id="pdpMainImage"
-                         src="<?= e('assets/images/' . $gallery[0]['slug'] . '-800.webp') ?>"
-                         srcset="<?= e('assets/images/' . $gallery[0]['slug'] . '-400.webp') ?> 400w, <?= e('assets/images/' . $gallery[0]['slug'] . '-800.webp') ?> 800w"
-                         sizes="(max-width: 991px) 100vw, 50vw"
-                         alt="<?= e($gallery[0]['alt']) ?>"
-                         width="800"
-                         height="600"
-                         class="pdp-main-img"
-                         itemprop="image">
+                <div class="pdp-gallery-main mb-3" id="pdpMainMediaWrap">
+                    <?php if ($gallery[0]['slug'] !== ''): ?>
+                        <img id="pdpMainImage"
+                             src="<?= e($gallery[0]['slug'] . '-800.webp') ?>"
+                             srcset="<?= e($gallery[0]['slug'] . '-400.webp') ?> 400w, <?= e($gallery[0]['slug'] . '-800.webp') ?> 800w, <?= e($gallery[0]['slug'] . '-1200.webp') ?> 1200w"
+                             sizes="(max-width: 991px) 100vw, 50vw"
+                             alt="<?= e($gallery[0]['alt']) ?>"
+                             width="<?= (int) ($gallery[0]['width'] ?? 800) ?>"
+                             height="<?= (int) ($gallery[0]['height'] ?? 600) ?>"
+                             class="pdp-main-img"
+                             itemprop="image">
+                    <?php else: ?>
+                        <?= render_image('', $gallery[0]['alt'], 'pdp-main-img', true) ?>
+                    <?php endif; ?>
                 </div>
 
                 <?php if (count($gallery) > 1): ?>
@@ -182,12 +188,14 @@ require __DIR__ . '/includes/header.php';
                             <button type="button"
                                     class="pdp-thumb-btn js-pdp-thumb<?= $gIdx === 0 ? ' is-active' : '' ?>"
                                     data-slug="<?= e($imgItem['slug']) ?>"
+                                    data-width="<?= (int) ($imgItem['width'] ?? 800) ?>"
+                                    data-height="<?= (int) ($imgItem['height'] ?? 600) ?>"
                                     data-alt="<?= e($imgItem['alt']) ?>"
                                     aria-label="View image <?= $gIdx + 1 ?>: <?= e($imgItem['alt']) ?>">
-                                <img src="<?= e('assets/images/' . $imgItem['slug'] . '-400.webp') ?>"
+                                <img src="<?= e($imgItem['slug'] . '-400.webp') ?>"
                                      alt=""
-                                     width="400"
-                                     height="300"
+                                     width="<?= (int) ($imgItem['width'] ?? 400) ?>"
+                                     height="<?= (int) ($imgItem['height'] ?? 300) ?>"
                                      loading="lazy">
                             </button>
                         <?php endforeach; ?>
@@ -249,6 +257,8 @@ require __DIR__ . '/includes/header.php';
                                     $varMemberPrice = $varData['price'] ? max(0, $varData['price'] - ($product['price'] - $product['member_price'])) : $product['member_price'];
                                     $varStock = $varData['stock'] ?? $product['stock'];
                                     $varImage = $varData['image'] ?? $product['image'];
+                                    $varWidth = (int) ($varData['width'] ?? ($product['image_width'] ?? 800));
+                                    $varHeight = (int) ($varData['height'] ?? ($product['image_height'] ?? 600));
                                     ?>
                                     <button type="button"
                                             class="pdp-swatch-btn js-pdp-swatch<?= $cIdx === 0 ? ' is-active' : '' ?>"
@@ -258,6 +268,8 @@ require __DIR__ . '/includes/header.php';
                                             data-variant-member-price="<?= e((string) $varMemberPrice) ?>"
                                             data-variant-stock="<?= e($varStock) ?>"
                                             data-variant-image="<?= e($varImage) ?>"
+                                            data-variant-width="<?= $varWidth ?>"
+                                            data-variant-height="<?= $varHeight ?>"
                                             aria-pressed="<?= $cIdx === 0 ? 'true' : 'false' ?>">
                                         <span class="color-swatch-dot swatch-<?= e($colSlug) ?>" aria-hidden="true"></span>
                                         <span><?= e($colMeta['label']) ?></span>

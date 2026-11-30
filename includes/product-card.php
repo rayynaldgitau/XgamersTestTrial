@@ -30,7 +30,9 @@ $waMessage = sprintf(
                 $product['alt'],
                 'product-thumb',
                 $isAboveFold,
-                '(max-width: 575px) 50vw, (max-width: 991px) 33vw, 25vw'
+                '(max-width: 575px) 50vw, (max-width: 991px) 33vw, 25vw',
+                (int) ($product['image_width'] ?? 800),
+                (int) ($product['image_height'] ?? 600)
             ) ?>
         </a>
         <div class="p-3 d-flex flex-column flex-grow-1">

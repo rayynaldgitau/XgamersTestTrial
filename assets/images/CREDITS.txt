@@ -1,5 +1,6 @@
 Image Credits & Asset Notes
 ===========================
-All raster WebP images in `assets/images/` (`cat-*.webp`, `var-*.webp`, `about-showroom-*.webp`)
-and inline SVG illustrations in `includes/poster-slide.php` were generated locally for
-XGAMERtechnologies with zero external hotlinks.
+- Category cover WebP artwork in `assets/images/cat-*.webp` was generated locally for XGAMERtechnologies.
+- PC game cover art and screenshots in `assets/img/products/xg-pc-*/` are official Steam Store press assets converted locally to WebP.
+- Hardware product photos in `assets/img/products/xg-gp-dualsense/`, `xg-gp-g29-wheel/`, and `xg-ssd-4tb-pcie4/` are Wikimedia Commons photographs converted locally to WebP.
+- Zero external hotlinks are used at runtime.
