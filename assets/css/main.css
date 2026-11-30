@@ -397,23 +397,23 @@ summary:focus-visible,
     background-color: var(--xg-surface);
     border: 1px solid var(--xg-divider);
     border-radius: 0.875rem;
-    padding: 1.25rem;
-    height: 15.5rem;
+    padding: 1rem;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
 }
 
 @media (min-width: 992px) {
     .promo-media-frame {
-        height: clamp(19rem, 44vh, 27rem);
-        padding: 1.75rem;
+        padding: 1.5rem;
     }
 }
 
 .promo-product-img {
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+    display: block;
 }
 
 .promo-controls {
@@ -519,7 +519,7 @@ summary:focus-visible,
     justify-content: center;
     gap: 0.45rem;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1 / 1;
     background-color: var(--xg-surface-alt);
     color: var(--xg-text-muted);
     font-size: 0.85rem;
@@ -579,34 +579,42 @@ summary:focus-visible,
     border-radius: 0.875rem;
     overflow: hidden;
     border: 1px solid var(--xg-divider);
-    background-color: #1e293b;
-    min-height: 13.5rem;
+    background-color: #18202e;
+    aspect-ratio: 16 / 10;
+    width: 100%;
     text-decoration: none;
     transition: transform 200ms var(--xg-ease), box-shadow 200ms var(--xg-ease), border-color 200ms var(--xg-ease);
 }
 
 .category-tile-large {
-    min-height: 16rem;
+    aspect-ratio: 16 / 10;
 }
 
 .category-tile-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
     position: absolute;
     inset: 0;
     transition: transform 260ms var(--xg-ease);
 }
 
+.obj-pos-center-center { object-position: center center; }
+.obj-pos-25--50- { object-position: 25% 50%; }
+.obj-pos-center-top { object-position: center top; }
+.obj-pos-center-35- { object-position: center 35%; }
+.obj-pos-center-45- { object-position: center 45%; }
+
 .category-tile-overlay {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 2;
-    min-height: inherit;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 1.25rem;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.72) 55%, rgba(15, 23, 42, 0.9) 100%);
+    padding: 1rem 1.25rem;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0) 45%, rgba(15, 23, 42, 0.72) 78%, rgba(15, 23, 42, 0.92) 100%);
     color: #ffffff;
 }
 
@@ -653,17 +661,19 @@ summary:focus-visible,
 .product-thumb-wrap {
     position: relative;
     overflow: hidden;
+    aspect-ratio: 1 / 1;
+    width: 100%;
     border-top-left-radius: 0.75rem;
     border-top-right-radius: 0.75rem;
-    background-color: var(--xg-surface-alt);
+    background-color: var(--xg-surface);
+    border-bottom: 1px solid var(--xg-divider);
     text-decoration: none;
 }
 
 .product-thumb {
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
     display: block;
 }
 
@@ -876,12 +886,14 @@ summary:focus-visible,
     overflow: hidden;
     border: 1px solid var(--xg-divider);
     background-color: var(--xg-surface);
+    aspect-ratio: 1 / 1;
+    width: 100%;
 }
 
 .pdp-main-img {
     width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
+    height: 100%;
+    object-fit: contain;
     display: block;
 }
 
@@ -891,8 +903,9 @@ summary:focus-visible,
     border-radius: 0.5rem;
     overflow: hidden;
     background-color: var(--xg-surface);
-    width: 4.75rem;
-    height: 3.6rem;
+    width: 4.5rem;
+    aspect-ratio: 1 / 1;
+    height: auto;
     cursor: pointer;
     transition: border-color 150ms var(--xg-ease), transform 140ms var(--xg-ease);
 }
@@ -908,7 +921,7 @@ summary:focus-visible,
 .pdp-thumb-btn img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
 }
 

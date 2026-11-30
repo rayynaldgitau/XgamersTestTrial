@@ -156,6 +156,26 @@ function render_image(
 
     $loadingAttr = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
 
+    if (str_starts_with($trimmed, 'assets/img/categories/')) {
+        $safeBase = preg_replace('/[^a-z0-9\-\/]/', '', $trimmed) ?? '';
+        $src600 = $safeBase . '-600.webp';
+        $src1000 = $safeBase . '-1000.webp';
+        $src1400 = $safeBase . '-1400.webp';
+        return sprintf(
+            '<img src="%s" srcset="%s 600w, %s 1000w, %s 1400w" sizes="%s" alt="%s" width="%d" height="%d" class="%s" decoding="async" %s>',
+            e($src1000),
+            e($src600),
+            e($src1000),
+            e($src1400),
+            e($sizes),
+            e($alt),
+            $width,
+            $height,
+            e($class),
+            $loadingAttr
+        );
+    }
+
     if (str_starts_with($trimmed, 'assets/')) {
         $safeBase = preg_replace('/[^a-z0-9\-\/]/', '', $trimmed) ?? '';
         $src400 = $safeBase . '-400.webp';
