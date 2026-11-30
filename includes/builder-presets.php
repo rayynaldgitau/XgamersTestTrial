@@ -12,7 +12,7 @@ const BUILDER_STEPS = [
         'title' => 'Computer Case',
         'category' => 'cases',
         'optional' => false,
-        'description' => 'Choose a chassis that fits your motherboard form factor and GPU length.',
+        'description' => 'Pick a case. Everything else has to fit it.',
     ],
     [
         'key' => 'cpu',
@@ -20,7 +20,7 @@ const BUILDER_STEPS = [
         'title' => 'Processor (CPU)',
         'category' => 'processors',
         'optional' => false,
-        'description' => 'Pick the processor that matches your performance tier and platform.',
+        'description' => 'Pick a processor. Sets your motherboard socket.',
     ],
     [
         'key' => 'motherboard',
@@ -28,7 +28,7 @@ const BUILDER_STEPS = [
         'title' => 'Motherboard',
         'category' => 'motherboards',
         'optional' => false,
-        'description' => 'Must match your processor socket, memory type, and case form factor.',
+        'description' => 'Match your CPU socket, memory type, and case size.',
     ],
     [
         'key' => 'gpu',
@@ -36,7 +36,7 @@ const BUILDER_STEPS = [
         'title' => 'Graphics Card (GPU)',
         'category' => 'graphics-cards',
         'optional' => true,
-        'description' => 'Optional if your processor has integrated graphics; required for gaming.',
+        'description' => 'Optional for integrated graphics; needed for 3D and gaming.',
     ],
     [
         'key' => 'ram',
@@ -44,7 +44,7 @@ const BUILDER_STEPS = [
         'title' => 'Memory (RAM)',
         'category' => 'memory',
         'optional' => false,
-        'description' => 'Choose DDR4 or DDR5 memory matching your motherboard.',
+        'description' => 'Match DDR4 or DDR5 to your motherboard.',
     ],
     [
         'key' => 'storage',
@@ -52,7 +52,7 @@ const BUILDER_STEPS = [
         'title' => 'Primary Storage (SSD)',
         'category' => 'storage',
         'optional' => false,
-        'description' => 'Fast NVMe M.2 solid-state drive for OS, apps, and games.',
+        'description' => 'Primary NVMe drive for OS, apps, and games.',
     ],
     [
         'key' => 'psu',
@@ -60,7 +60,7 @@ const BUILDER_STEPS = [
         'title' => 'Power Supply (PSU)',
         'category' => 'power-supplies',
         'optional' => false,
-        'description' => 'Select a PSU with enough wattage headroom for your CPU and GPU.',
+        'description' => 'Size wattage for your CPU and GPU load with headroom.',
     ],
     [
         'key' => 'cooling',
@@ -68,7 +68,7 @@ const BUILDER_STEPS = [
         'title' => 'CPU Cooling',
         'category' => 'cooling',
         'optional' => true,
-        'description' => 'Optional aftermarket air tower or 240mm liquid cooler for lower temps.',
+        'description' => 'Optional air tower or 240mm liquid cooler.',
     ],
     [
         'key' => 'extras',
@@ -77,7 +77,7 @@ const BUILDER_STEPS = [
         'categories' => ['storage', 'monitors', 'keyboards-mice', 'accessories', 'cables-adapters', 'gamepads-wheels'],
         'optional' => true,
         'multi' => true,
-        'description' => 'Optional extra storage, monitors, keyboards, mice, headsets, and cables.',
+        'description' => 'Optional second drive, monitor, peripherals, and cables.',
     ],
 ];
 
