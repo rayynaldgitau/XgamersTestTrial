@@ -1,0 +1,4 @@
+storage/*.jsonl
+storage/*.json
+.DS_Store
+xgamer-redesign.zip
